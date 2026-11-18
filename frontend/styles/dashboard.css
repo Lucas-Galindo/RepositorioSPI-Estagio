@@ -1967,6 +1967,23 @@ tbody tr.row-link:hover {
 .filter-date {
   max-width: 140px;
 }
+/* ===== specs/079: barra de filtros da lista de Aulas compacta ===== */
+/* Status, Turma, Materia, Data e Horario numa linha so. Escopo: so a barra com a classe filter-bar-compacta; as
+   regras acima (usadas por outras telas) nao mudam. Larguras pensadas para o maior valor de cada campo: 31/12/2026
+   com o botao do calendario, 23:59 e o rotulo "Materia - todas". Nenhuma cor aqui (so tokens do tema, que nao entram). */
+.filter-bar.filter-bar-compacta {
+  gap: 8px;
+}
+.filter-bar-compacta .filter-select {
+  max-width: 160px;
+}
+.filter-bar-compacta .filter-date {
+  max-width: 124px;
+}
+/* Depois de .filter-date (mesma especificidade): a hora e HH:mm, bem mais curta que a data. */
+.filter-bar-compacta .time-input {
+  max-width: 72px;
+}
 /* ===== specs/069: botao de calendario dentro do campo de data ===== */
 .date-wrap {
   position: relative;

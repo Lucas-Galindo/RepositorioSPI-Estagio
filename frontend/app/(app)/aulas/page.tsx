@@ -17,7 +17,7 @@ import { fmtData, fmtHora } from "@/lib/format";
 import { ApiError } from "@/lib/api/client";
 
 // specs/074: agrupa o rotulo e os dois campos De/Ate para quebrarem de linha juntos.
-const grupoDeFiltro: CSSProperties = { display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 9, maxWidth: "100%" };
+const grupoDeFiltro: CSSProperties = { display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 6, maxWidth: "100%" };
 
 export default function AulasPage() {
   usePageHeader("Aulas", "Agenda de aulas individuais e de turma");
@@ -73,7 +73,7 @@ export default function AulasPage() {
 
   return (
     <>
-      <div className="filter-bar">
+      <div className="filter-bar filter-bar-compacta">
         <select className="filter-select" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Status — todos</option>
           <option value="Agendada">Agendada</option>
