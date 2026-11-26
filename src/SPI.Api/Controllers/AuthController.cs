@@ -22,6 +22,7 @@ namespace SPI.Api.Controllers
         private readonly IValidator<EsqueciSenhaRequest> _esqueciSenhaValidator;
         private readonly IValidator<RedefinirSenhaRequest> _redefinirSenhaValidator;
         private readonly ILogger<AuthController> _logger;
+        private readonly LimitadorDeLogin _limitadorDeLogin;
 
         public AuthController(
             IAutenticacaoService autenticacaoService,
@@ -31,8 +32,10 @@ namespace SPI.Api.Controllers
             IValidator<LogoutRequest> logoutValidator,
             IValidator<EsqueciSenhaRequest> esqueciSenhaValidator,
             IValidator<RedefinirSenhaRequest> redefinirSenhaValidator,
-            ILogger<AuthController> logger)
+            ILogger<AuthController> logger,
+            LimitadorDeLogin limitadorDeLogin)
         {
+            _limitadorDeLogin = limitadorDeLogin;
             _autenticacaoService = autenticacaoService;
             _recuperacaoSenhaService = recuperacaoSenhaService;
             _loginValidator = loginValidator;
@@ -44,6 +47,7 @@ namespace SPI.Api.Controllers
         }
 
         [HttpPost("login")]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -63,7 +67,19 @@ namespace SPI.Api.Controllers
                     return BadRequest(validacao.Errors.Select(e => e.ErrorMessage));
                 }
 
-                var response = await _autenticacaoService.LoginAsync(request, ObterIpOrigem(), ObterUserAgent());
+                // specs/084: freio de tentativas. A reserva vem ANTES de conferir a senha; so o sucesso a devolve.
+                var ip = ObterIpOrigem();
+                if (!_limitadorDeLogin.TentarIniciar(request.Login, ip, out var espera))
+                {
+                    var minutos = (int)Math.Ceiling(espera.TotalMinutes);
+                    Response.Headers.RetryAfter = ((int)Math.Ceiling(espera.TotalSeconds)).ToString();
+                    _logger.LogWarning("Login bloqueado por excesso de tentativas para {Login}", request.Login);
+                    return StatusCode(StatusCodes.Status429TooManyRequests,
+                        $"Muitas tentativas de login. Aguarde {minutos} minuto(s) e tente novamente.");
+                }
+
+                var response = await _autenticacaoService.LoginAsync(request, ip, ObterUserAgent());
+                _limitadorDeLogin.RegistrarSucesso(request.Login, ip);
                 _logger.LogInformation("Login bem-sucedido para {Login}, identificado como {Perfil}", request.Login, response.Perfil);
                 return Ok(response);
             }

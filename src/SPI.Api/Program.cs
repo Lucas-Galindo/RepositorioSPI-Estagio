@@ -64,6 +64,12 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod());
 });
 
+// specs/084: freio de tentativas de login (em memoria, uma unica instancia). Numeros em "Seguranca:Login".
+builder.Services.AddSingleton(new SPI.Application.Auth.Services.LimitadorDeLogin(
+    builder.Configuration.GetValue("Seguranca:Login:MaximoPorLogin", 5),
+    builder.Configuration.GetValue("Seguranca:Login:MaximoPorIp", 30),
+    TimeSpan.FromMinutes(builder.Configuration.GetValue("Seguranca:Login:JanelaMinutos", 15))));
+
 // Evita flood de e-mail no endpoint de recuperacao de senha: no maximo 3
 // solicitacoes a cada 15 minutos por IP (prompt mestre, Sprint 2).
 builder.Services.AddRateLimiter(options =>
