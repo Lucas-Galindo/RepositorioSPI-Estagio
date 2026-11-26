@@ -17,13 +17,36 @@ namespace SPI.Application.Alunos.Validators
                 RuleFor(x => x.Cpf!).CpfValido();
             });
 
+
+            // specs/081: tamanho das colunas e formatos (400 em vez de 500 do banco).
+            RuleFor(x => x.Numero).TamanhoMaximo(10, "Numero");
+            RuleFor(x => x.Complemento).TamanhoMaximo(100, "Complemento");
+            RuleFor(x => x.Bairro).TamanhoMaximo(100, "Bairro");
+            RuleFor(x => x.Cidade).TamanhoMaximo(100, "Cidade");
+            RuleFor(x => x.Rua).TamanhoMaximo(150, "Rua");
+            When(x => !string.IsNullOrEmpty(x.Estado), () => RuleFor(x => x.Estado!).EstadoValido("Estado"));
+            // specs/081: tamanho das colunas e formatos (400 em vez de 500 do banco).
+            RuleFor(x => x.ResponsavelNumero).TamanhoMaximo(10, "Numero do responsavel");
+            RuleFor(x => x.ResponsavelComplemento).TamanhoMaximo(100, "Complemento do responsavel");
+            RuleFor(x => x.ResponsavelBairro).TamanhoMaximo(100, "Bairro do responsavel");
+            RuleFor(x => x.ResponsavelCidade).TamanhoMaximo(100, "Cidade do responsavel");
+            RuleFor(x => x.ResponsavelRua).TamanhoMaximo(150, "Rua do responsavel");
+            When(x => !string.IsNullOrEmpty(x.ResponsavelEstado), () => RuleFor(x => x.ResponsavelEstado!).EstadoValido("Estado do responsavel"));
+            When(x => !string.IsNullOrEmpty(x.TelefoneAluno), () => RuleFor(x => x.TelefoneAluno!).TelefoneValido("Telefone do aluno"));
+            When(x => !string.IsNullOrEmpty(x.TelefoneResponsavel), () => RuleFor(x => x.TelefoneResponsavel!).TelefoneValido("Telefone do Responsavel"));
+            RuleFor(x => x.Email).TamanhoMaximo(150, "Email");
+            RuleFor(x => x.EmailResponsavel).TamanhoMaximo(150, "Email do Responsavel");
+            // Formato conferido sempre que vier preenchido (menor ou nao); o "obrigatorio para menor" fica no bloco do menor.
+            When(x => !string.IsNullOrWhiteSpace(x.EmailResponsavel), () =>
+                RuleFor(x => x.EmailResponsavel!).EmailAddress().WithMessage("O campo Email do Responsavel deve conter um e-mail valido."));
+
             RuleFor(x => x.ValorAula)
                 .GreaterThanOrEqualTo(0).WithMessage("O Valor da aula nao pode ser negativo.");
 
             RuleFor(x => x.Cep)
                 .NotEmpty().WithMessage("O campo CEP e obrigatorio.")
                 .Matches(@"^\d{8}$").WithMessage("O CEP deve conter exatamente 8 digitos numericos.")
-                    .When(x => !string.IsNullOrWhiteSpace(x.Cep));
+                    .When(x => !string.IsNullOrWhiteSpace(x.Cep), ApplyConditionTo.CurrentValidator);
 
             RuleFor(x => x.Rua)
                 .NotEmpty().WithMessage("O campo Rua e obrigatorio.");
@@ -34,10 +57,11 @@ namespace SPI.Application.Alunos.Validators
             When(x => !string.IsNullOrWhiteSpace(x.Email) || !string.IsNullOrWhiteSpace(x.Senha), () =>
             {
                 RuleFor(x => x.Email!)
+                    .Cascade(CascadeMode.Stop)
                     .NotEmpty().WithMessage("O campo Email e obrigatorio quando a Senha e informada.")
                     .EmailAddress().WithMessage("O campo Email deve conter um e-mail valido.");
 
-                RuleFor(x => x.Senha!).SenhaForte();
+                RuleFor(x => x.Senha!).Cascade(CascadeMode.Stop).SenhaForte();
             });
 
             // Estoria 2, fluxo alternativo: aluno menor de idade exige
@@ -49,9 +73,7 @@ namespace SPI.Application.Alunos.Validators
                     .NotEmpty().WithMessage("Telefone do Responsavel e obrigatorio para aluno menor de idade.");
 
                 RuleFor(x => x.EmailResponsavel)
-                    .NotEmpty().WithMessage("Email do Responsavel e obrigatorio para aluno menor de idade.")
-                    .EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.EmailResponsavel))
-                        .WithMessage("O campo Email do Responsavel deve conter um e-mail valido.");
+                    .NotEmpty().WithMessage("Email do Responsavel e obrigatorio para aluno menor de idade.");
             });
 
             // Endereco do responsavel so e exigido quando o aluno e menor de idade
@@ -61,7 +83,7 @@ namespace SPI.Application.Alunos.Validators
                 RuleFor(x => x.ResponsavelCep)
                     .NotEmpty().WithMessage("O campo CEP do responsavel e obrigatorio.")
                     .Matches(@"^\d{8}$").WithMessage("O CEP do responsavel deve conter exatamente 8 digitos numericos.")
-                        .When(x => !string.IsNullOrWhiteSpace(x.ResponsavelCep));
+                        .When(x => !string.IsNullOrWhiteSpace(x.ResponsavelCep), ApplyConditionTo.CurrentValidator);
 
                 RuleFor(x => x.ResponsavelRua)
                     .NotEmpty().WithMessage("O campo Rua do responsavel e obrigatorio.");

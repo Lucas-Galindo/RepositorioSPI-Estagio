@@ -14,6 +14,25 @@ namespace SPI.Application.Common
                 .MinimumLength(8).WithMessage("A senha deve ter no minimo 8 caracteres.")
                 .Must(senha => Alfanumerica.IsMatch(senha)).WithMessage("A senha deve ser alfanumerica.");
 
+        private static readonly Regex TelefoneRegex = new(@"^[0-9 +()-]+$", RegexOptions.Compiled);
+        private static readonly Regex EstadoRegex = new(@"^[A-Za-z]{2}$", RegexOptions.Compiled);
+
+        // specs/081: telefone em texto livre, mas so com digitos, espaco, + - ( ). Quem chama so aplica quando o campo veio preenchido.
+        public static IRuleBuilderOptions<T, string> TelefoneValido<T>(this IRuleBuilder<T, string> ruleBuilder, string campo) =>
+            ruleBuilder
+                .Matches(TelefoneRegex).WithMessage($"O campo {campo} deve conter apenas numeros, espacos e os simbolos + - ( ).")
+                .MaximumLength(20).WithMessage($"O campo {campo} deve ter no maximo 20 caracteres.");
+
+        public static IRuleBuilderOptions<T, string> EstadoValido<T>(this IRuleBuilder<T, string> ruleBuilder, string campo) =>
+            ruleBuilder.Matches(EstadoRegex).WithMessage($"O campo {campo} deve ser a sigla do estado com 2 letras.");
+
+        // specs/082: observacoes sao TEXT no banco; este limite e da aplicacao.
+        public const int LimiteObservacoes = 2000;
+
+        // Limite = tamanho da coluna no banco (o erro do banco virava 500).
+        public static IRuleBuilderOptions<T, string?> TamanhoMaximo<T>(this IRuleBuilder<T, string?> ruleBuilder, int limite, string campo) =>
+            ruleBuilder.MaximumLength(limite).WithMessage($"O campo {campo} deve ter no maximo {limite} caracteres.");
+
         public static IRuleBuilderOptions<T, string> CpfValido<T>(this IRuleBuilder<T, string> ruleBuilder) =>
             ruleBuilder
                 .NotEmpty().WithMessage("O campo CPF e obrigatorio.")
