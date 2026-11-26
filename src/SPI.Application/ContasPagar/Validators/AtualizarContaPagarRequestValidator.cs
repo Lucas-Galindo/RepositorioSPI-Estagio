@@ -1,4 +1,5 @@
 using FluentValidation;
+using SPI.Application.Common;
 using SPI.Application.ContasPagar.Dtos;
 
 namespace SPI.Application.ContasPagar.Validators
@@ -9,9 +10,11 @@ namespace SPI.Application.ContasPagar.Validators
         {
             RuleFor(x => x.Descricao)
                 .NotEmpty()
-                .MaximumLength(255)
                 .When(x => x.Descricao is not null)
                 .WithMessage("A Descricao, quando informada, nao pode ser vazia.");
+            RuleFor(x => x.Descricao).TamanhoMaximo(255, "Descricao");
+            RuleFor(x => x.Favorecido).TamanhoMaximo(150, "Favorecido");
+            RuleFor(x => x.Observacoes).TamanhoMaximo(ValidationExtensions.LimiteObservacoes, "Observacoes");
 
             RuleFor(x => x.CategoriaDespesaId)
                 .GreaterThan(0)

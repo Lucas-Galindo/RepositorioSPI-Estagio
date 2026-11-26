@@ -1,4 +1,5 @@
 using FluentValidation;
+using SPI.Application.Common;
 using SPI.Application.Pagamentos.Dtos;
 
 namespace SPI.Application.Pagamentos.Validators
@@ -7,6 +8,9 @@ namespace SPI.Application.Pagamentos.Validators
     {
         public AtualizarPagamentoRequestValidator()
         {
+            RuleFor(x => x.Descricao).TamanhoMaximo(255, "Descricao");
+            RuleFor(x => x.Observacoes).TamanhoMaximo(ValidationExtensions.LimiteObservacoes, "Observacoes");
+
             RuleFor(x => x.CategoriaReceitaId)
                 .GreaterThan(0)
                 .When(x => x.CategoriaReceitaId.HasValue)

@@ -1,4 +1,5 @@
 using FluentValidation;
+using SPI.Application.Common;
 using SPI.Application.ContasPagar.Dtos;
 
 namespace SPI.Application.ContasPagar.Validators
@@ -9,7 +10,10 @@ namespace SPI.Application.ContasPagar.Validators
 
         public RegistrarContaPagarRequestValidator()
         {
-            RuleFor(x => x.Descricao).NotEmpty().MaximumLength(255).WithMessage("A Descricao e obrigatoria.");
+            RuleFor(x => x.Descricao).NotEmpty().WithMessage("A Descricao e obrigatoria.");
+            RuleFor(x => x.Descricao).TamanhoMaximo(255, "Descricao");
+            RuleFor(x => x.Favorecido).TamanhoMaximo(150, "Favorecido");
+            RuleFor(x => x.Observacoes).TamanhoMaximo(ValidationExtensions.LimiteObservacoes, "Observacoes");
 
             RuleFor(x => x.CategoriaDespesaId).GreaterThan(0).WithMessage("O campo CategoriaDespesaId e obrigatorio.");
 
