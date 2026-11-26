@@ -40,6 +40,8 @@ export default function DashboardPage() {
   const [aulas, setAulas] = useState<Aula[] | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [erro, setErro] = useState("");
+  // specs/085: falha do painel (ex.: periodo invertido), separada da falha da agenda.
+  const [erroPainel, setErroPainel] = useState("");
   // specs/061: aula da agenda semanal cujo pop-up de detalhes esta aberto.
   const [aulaAberta, setAulaAberta] = useState<Aula | null>(null);
   // specs/058: filtros da secao de pacotes (o periodo vale para o dashboard todo).
@@ -71,10 +73,15 @@ export default function DashboardPage() {
       alunoId: alunoId ? Number(alunoId) : undefined,
     })
       .then((r) => {
-        if (atual) setDashboard(r);
+        if (!atual) return;
+        setDashboard(r);
+        setErroPainel("");
       })
-      .catch(() => {
-        if (atual) setDashboard(null);
+      .catch((excecao) => {
+        if (!atual) return;
+        // O painel anterior sai da tela para nao parecer que e o do periodo recusado.
+        setDashboard(null);
+        setErroPainel(excecao instanceof ApiError ? excecao.message : "Não foi possível carregar o painel.");
       });
     return () => {
       atual = false;
@@ -159,7 +166,8 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {dashboard && (
+      {/* specs/085: com erro o bloco continua, senao os filtros somem e nao ha como corrigir o periodo. */}
+      {(dashboard || erroPainel) && (
         <div style={{ marginTop: 18, marginBottom: 24 }}>
           <div className="section-title">Pacotes de aulas</div>
           <div className="section-sub" style={{ marginBottom: 0 }}>
@@ -177,9 +185,19 @@ export default function DashboardPage() {
             <DateInput className="filter-input filter-date" value={periodoInicio} onChange={setPeriodoInicio} title="Período a partir de" />
             <DateInput className="filter-input filter-date" value={periodoFim} onChange={setPeriodoFim} title="Período até" />
           </div>
-          <div style={{ marginTop: 10 }}>
-            <PacotesPanel resumo={dashboard.pacotes} />
-          </div>
+          {erroPainel && (
+            <div className="empty-state" style={{ marginTop: 10 }} role="alert">
+              <div className="ic">
+                <Icon name="warn" size={20} />
+              </div>
+              <p>{erroPainel}</p>
+            </div>
+          )}
+          {dashboard && (
+            <div style={{ marginTop: 10 }}>
+              <PacotesPanel resumo={dashboard.pacotes} />
+            </div>
+          )}
         </div>
       )}
 
