@@ -221,9 +221,7 @@ namespace SPI.Application.Tests.VinculosCobranca
 
         public Task<bool> ExisteCpfAsync(string cpf, int? ignorarId = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
-        public Task<(int Id, string Ra)> CadastrarViaProcedureAsync(
-            string nome, string? cpf, string? telefoneAluno, string? telefoneResponsavel, string? email,
-            string? senhaHash, string? emailResponsavel, decimal valorAula, CancellationToken cancellationToken = default) =>
+        public Task<(int Id, string Ra)> CadastrarAsync(NovoAluno aluno, CancellationToken cancellationToken = default) =>
             throw new NotImplementedException();
 
         public Task VincularTurmaAsync(int alunoId, int turmaId, CancellationToken cancellationToken = default) => throw new NotImplementedException();

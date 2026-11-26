@@ -4,6 +4,7 @@ using SPI.Application.Alunos.Services;
 using SPI.Application.Anexos.Services;
 using SPI.Application.Aulas.Services;
 using SPI.Application.Auth.Services;
+using SPI.Application.Common;
 using SPI.Application.ContasPagar.Services;
 using SPI.Application.Dashboard.Services;
 using SPI.Application.Financeiro.Services;
@@ -39,6 +40,7 @@ namespace SPI.Application.DependencyInjection
             services.AddScoped<IProfessorService, ProfessorService>();
             services.AddScoped<IMateriaService, MateriaService>();
             services.AddScoped<IEncerramentoTurmaPacoteService, EncerramentoTurmaPacoteService>();
+            services.AddScoped<IEmailLoginUnico, EmailLoginUnico>();
             services.AddScoped<ITurmaService, TurmaService>();
             services.AddScoped<IVinculoCobrancaService, VinculoCobrancaService>();
             services.AddScoped<ISaidaPacoteService, SaidaPacoteService>();

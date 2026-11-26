@@ -19,6 +19,7 @@ namespace SPI.Application.Professores.Services
         private readonly IAdminRepository _adminRepository;
         private readonly ITokenService _tokenService;
         private readonly IEmailSender _emailSender;
+        private readonly IEmailLoginUnico? _emailLogin;
 
         public ProfessorService(
             IProfessorRepository professorRepository,
@@ -27,8 +28,10 @@ namespace SPI.Application.Professores.Services
             IExclusaoProfessorTokenRepository exclusaoProfessorTokenRepository,
             IAdminRepository adminRepository,
             ITokenService tokenService,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            IEmailLoginUnico? emailLogin = null)
         {
+            _emailLogin = emailLogin;
             _professorRepository = professorRepository;
             _refreshTokenRepository = refreshTokenRepository;
             _passwordHasher = passwordHasher;
@@ -91,6 +94,12 @@ namespace SPI.Application.Professores.Services
                 throw new ConflitoException("Ja existe um cadastro com este e-mail.");
             }
 
+            // specs/080: o e-mail tambem nao pode ser de um aluno nem do Admin (o login e unico entre os tres).
+            if (_emailLogin is not null)
+            {
+                await _emailLogin.GarantirLivreAsync(request.Email, ignorarProfessorId: professorId, cancellationToken: cancellationToken);
+            }
+
             professor.Nome = request.Nome;
             professor.Email = request.Email;
             professor.Telefone = request.Telefone ?? professor.Telefone;
@@ -132,6 +141,12 @@ namespace SPI.Application.Professores.Services
             if (await _professorRepository.ExisteEmailAsync(request.Email, professor.Id, cancellationToken))
             {
                 throw new ConflitoException("Ja existe um cadastro com este e-mail.");
+            }
+
+            // specs/080: idem (login unico entre aluno, Professora e Admin).
+            if (_emailLogin is not null)
+            {
+                await _emailLogin.GarantirLivreAsync(request.Email, ignorarProfessorId: professor.Id, cancellationToken: cancellationToken);
             }
 
             professor.Nome = request.Nome;

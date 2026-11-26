@@ -16,19 +16,10 @@ namespace SPI.Domain.Repositories
 
         Task<bool> ExisteCpfAsync(string cpf, int? ignorarId = null, CancellationToken cancellationToken = default);
 
-        // Chama sp_cadastrar_aluno (04_procedures.sql): gera o RA de forma
-        // atomica (lock em ra_controle) e insere o aluno em uma unica
-        // transacao no banco. Nunca reimplementar essa geracao em C#.
-        Task<(int Id, string Ra)> CadastrarViaProcedureAsync(
-            string nome,
-            string? cpf,
-            string? telefoneAluno,
-            string? telefoneResponsavel,
-            string? email,
-            string? senhaHash,
-            string? emailResponsavel,
-            decimal valorAula,
-            CancellationToken cancellationToken = default);
+        // Chama sp_cadastrar_aluno (29_email_login_unico_cadastro_atomico.sql): gera o RA (lock em ra_controle) e grava o aluno
+        // COM o endereco e a matricula na turma numa unica transacao, com ROLLBACK em qualquer erro (specs/080). Nunca
+        // reimplementar essa geracao em C#. Lanca ConflitoException quando o CPF ou o e-mail ja existem (indices unicos).
+        Task<(int Id, string Ra)> CadastrarAsync(NovoAluno aluno, CancellationToken cancellationToken = default);
 
         Task VincularTurmaAsync(int alunoId, int turmaId, CancellationToken cancellationToken = default);
 

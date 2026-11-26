@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
 using SPI.Domain.Entities;
+using SPI.Domain.Exceptions;
 using SPI.Domain.Repositories;
 using SPI.Infrastructure.Persistence;
 
@@ -62,16 +63,7 @@ namespace SPI.Infrastructure.Repositories
         // (ano + semestre + sequencial) numa transacao propria, sem repetir mesmo com chamadas
         // simultaneas -- por isso nao e um simples Add do EF. Usa a conexao do DbContext e so a
         // abre (e fecha) se ela ainda estiver fechada.
-        public async Task<(int Id, string Ra)> CadastrarViaProcedureAsync(
-            string nome,
-            string? cpf,
-            string? telefoneAluno,
-            string? telefoneResponsavel,
-            string? email,
-            string? senhaHash,
-            string? emailResponsavel,
-            decimal valorAula,
-            CancellationToken cancellationToken = default)
+        public async Task<(int Id, string Ra)> CadastrarAsync(NovoAluno aluno, CancellationToken cancellationToken = default)
         {
             var connection = (MySqlConnection)_dbContext.Database.GetDbConnection();
             var precisaAbrir = connection.State != ConnectionState.Open;
@@ -86,21 +78,48 @@ namespace SPI.Infrastructure.Repositories
                 command.CommandType = CommandType.StoredProcedure;
                 command.CommandText = "sp_cadastrar_aluno";
 
-                command.Parameters.Add(new MySqlParameter("p_nome", nome));
-                command.Parameters.Add(new MySqlParameter("p_cpf", (object?)cpf ?? DBNull.Value));
-                command.Parameters.Add(new MySqlParameter("p_telefone_aluno", (object?)telefoneAluno ?? DBNull.Value));
-                command.Parameters.Add(new MySqlParameter("p_telefone_responsavel", (object?)telefoneResponsavel ?? DBNull.Value));
-                command.Parameters.Add(new MySqlParameter("p_email", (object?)email ?? DBNull.Value));
-                command.Parameters.Add(new MySqlParameter("p_senha", (object?)senhaHash ?? DBNull.Value));
-                command.Parameters.Add(new MySqlParameter("p_email_responsavel", (object?)emailResponsavel ?? DBNull.Value));
-                command.Parameters.Add(new MySqlParameter("p_valor_aula", valorAula));
+                object? Valor(object? v) => v ?? DBNull.Value;
+                command.Parameters.Add(new MySqlParameter("p_nome", aluno.Nome));
+                command.Parameters.Add(new MySqlParameter("p_cpf", Valor(aluno.Cpf)));
+                command.Parameters.Add(new MySqlParameter("p_telefone_aluno", Valor(aluno.TelefoneAluno)));
+                command.Parameters.Add(new MySqlParameter("p_telefone_responsavel", Valor(aluno.TelefoneResponsavel)));
+                command.Parameters.Add(new MySqlParameter("p_email", Valor(aluno.Email)));
+                command.Parameters.Add(new MySqlParameter("p_senha", Valor(aluno.SenhaHash)));
+                command.Parameters.Add(new MySqlParameter("p_email_responsavel", Valor(aluno.EmailResponsavel)));
+                command.Parameters.Add(new MySqlParameter("p_valor_aula", aluno.ValorAula));
+                command.Parameters.Add(new MySqlParameter("p_cep", Valor(aluno.Cep)));
+                command.Parameters.Add(new MySqlParameter("p_rua", Valor(aluno.Rua)));
+                command.Parameters.Add(new MySqlParameter("p_numero", Valor(aluno.Numero)));
+                command.Parameters.Add(new MySqlParameter("p_complemento", Valor(aluno.Complemento)));
+                command.Parameters.Add(new MySqlParameter("p_bairro", Valor(aluno.Bairro)));
+                command.Parameters.Add(new MySqlParameter("p_cidade", Valor(aluno.Cidade)));
+                command.Parameters.Add(new MySqlParameter("p_estado", Valor(aluno.Estado)));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_mesmo_endereco", aluno.ResponsavelMesmoEndereco));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_cep", Valor(aluno.ResponsavelCep)));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_rua", Valor(aluno.ResponsavelRua)));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_numero", Valor(aluno.ResponsavelNumero)));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_complemento", Valor(aluno.ResponsavelComplemento)));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_bairro", Valor(aluno.ResponsavelBairro)));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_cidade", Valor(aluno.ResponsavelCidade)));
+                command.Parameters.Add(new MySqlParameter("p_responsavel_estado", Valor(aluno.ResponsavelEstado)));
+                command.Parameters.Add(new MySqlParameter("p_turma_id", Valor(aluno.TurmaId)));
 
                 var idParametro = new MySqlParameter("p_novo_id", MySqlDbType.Int32) { Direction = ParameterDirection.Output };
                 var raParametro = new MySqlParameter("p_novo_ra", MySqlDbType.VarChar, 20) { Direction = ParameterDirection.Output };
                 command.Parameters.Add(idParametro);
                 command.Parameters.Add(raParametro);
 
-                await command.ExecuteNonQueryAsync(cancellationToken);
+                try
+                {
+                    await command.ExecuteNonQueryAsync(cancellationToken);
+                }
+                catch (MySqlException excecao) when (excecao.ErrorCode == MySqlErrorCode.DuplicateKeyEntry)
+                {
+                    // Corrida entre dois cadastros: a checagem da aplicacao passou nos dois e o indice unico barrou o segundo.
+                    throw new ConflitoException(excecao.Message.Contains("uq_alunos_cpf", StringComparison.OrdinalIgnoreCase)
+                        ? "Ja existe um aluno com este CPF."
+                        : "Ja existe um acesso com este e-mail.");
+                }
 
                 return ((int)idParametro.Value!, (string)raParametro.Value!);
             }

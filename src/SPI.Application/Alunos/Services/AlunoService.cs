@@ -14,10 +14,12 @@ namespace SPI.Application.Alunos.Services
         private readonly ITurmaRepository _turmaRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IResumoCobrancaService? _cobranca;
+        private readonly IEmailLoginUnico? _emailLogin;
 
-        public AlunoService(IAlunoRepository alunoRepository, ITurmaRepository turmaRepository, IPasswordHasher passwordHasher, IResumoCobrancaService? cobranca = null)
+        public AlunoService(IAlunoRepository alunoRepository, ITurmaRepository turmaRepository, IPasswordHasher passwordHasher, IResumoCobrancaService? cobranca = null, IEmailLoginUnico? emailLogin = null)
         {
             _cobranca = cobranca;
+            _emailLogin = emailLogin;
             _alunoRepository = alunoRepository;
             _turmaRepository = turmaRepository;
             _passwordHasher = passwordHasher;
@@ -57,6 +59,13 @@ namespace SPI.Application.Alunos.Services
                 throw new ConflitoException("Ja existe um aluno com este CPF.");
             }
 
+            // specs/080: o e-mail e o login; nenhum pode se repetir entre aluno, Professora e Admin. Recusa ANTES de gravar.
+            var email = NormalizarEmail(request.Email);
+            if (_emailLogin is not null)
+            {
+                await _emailLogin.GarantirLivreAsync(email, cancellationToken: cancellationToken);
+            }
+
             if (request.TurmaId.HasValue && await _turmaRepository.ObterPorIdAsync(request.TurmaId.Value, cancellationToken) is null)
             {
                 throw new NaoEncontradoException("Turma nao encontrada.");
@@ -64,47 +73,46 @@ namespace SPI.Application.Alunos.Services
 
             var senhaHash = string.IsNullOrWhiteSpace(request.Senha) ? null : _passwordHasher.Hash(request.Senha);
 
-            // A procedure gera o RA (ano + semestre + sequencial, sem repetir mesmo com cadastros
-            // simultaneos) e grava so os dados basicos do aluno; o endereco entra logo abaixo.
-            var (id, _) = await _alunoRepository.CadastrarViaProcedureAsync(
-                request.Nome,
-                request.Cpf,
-                request.TelefoneAluno,
-                request.TelefoneResponsavel,
-                request.Email,
-                senhaHash,
-                request.EmailResponsavel,
-                request.ValorAula,
+            // specs/080: UMA chamada atomica. A procedure gera o RA (ano + semestre + sequencial, sem repetir mesmo com
+            // cadastros simultaneos) e grava dados basicos, endereco e matricula na turma numa transacao so: se qualquer parte
+            // falhar, nada fica gravado e o contador do RA nao avanca. Se o endereco do responsavel e o mesmo do aluno, os
+            // campos dele ficam vazios.
+            var mesmoEndereco = request.ResponsavelMesmoEndereco;
+            var (id, _) = await _alunoRepository.CadastrarAsync(
+                new NovoAluno(
+                    request.Nome,
+                    request.Cpf,
+                    request.TelefoneAluno,
+                    request.TelefoneResponsavel,
+                    email,
+                    senhaHash,
+                    request.EmailResponsavel,
+                    request.ValorAula,
+                    request.Cep,
+                    request.Rua,
+                    request.Numero,
+                    request.Complemento,
+                    request.Bairro,
+                    request.Cidade,
+                    request.Estado,
+                    mesmoEndereco,
+                    mesmoEndereco ? null : request.ResponsavelCep,
+                    mesmoEndereco ? null : request.ResponsavelRua,
+                    mesmoEndereco ? null : request.ResponsavelNumero,
+                    mesmoEndereco ? null : request.ResponsavelComplemento,
+                    mesmoEndereco ? null : request.ResponsavelBairro,
+                    mesmoEndereco ? null : request.ResponsavelCidade,
+                    mesmoEndereco ? null : request.ResponsavelEstado,
+                    request.TurmaId),
                 cancellationToken);
-
-            if (request.TurmaId.HasValue)
-            {
-                await _alunoRepository.VincularTurmaAsync(id, request.TurmaId.Value, cancellationToken);
-            }
 
             var aluno = await _alunoRepository.ObterPorIdAsync(id, cancellationToken);
 
-            // O endereco nao e parametro da procedure: completa-se o aluno ja criado e salva de novo.
-            // Se o endereco do responsavel e o mesmo do aluno, os campos dele ficam vazios.
-            aluno!.Cep = request.Cep;
-            aluno.Rua = request.Rua;
-            aluno.Numero = request.Numero;
-            aluno.Complemento = request.Complemento;
-            aluno.Bairro = request.Bairro;
-            aluno.Cidade = request.Cidade;
-            aluno.Estado = request.Estado;
-            aluno.ResponsavelMesmoEndereco = request.ResponsavelMesmoEndereco;
-            aluno.ResponsavelCep = request.ResponsavelMesmoEndereco ? null : request.ResponsavelCep;
-            aluno.ResponsavelRua = request.ResponsavelMesmoEndereco ? null : request.ResponsavelRua;
-            aluno.ResponsavelNumero = request.ResponsavelMesmoEndereco ? null : request.ResponsavelNumero;
-            aluno.ResponsavelComplemento = request.ResponsavelMesmoEndereco ? null : request.ResponsavelComplemento;
-            aluno.ResponsavelBairro = request.ResponsavelMesmoEndereco ? null : request.ResponsavelBairro;
-            aluno.ResponsavelCidade = request.ResponsavelMesmoEndereco ? null : request.ResponsavelCidade;
-            aluno.ResponsavelEstado = request.ResponsavelMesmoEndereco ? null : request.ResponsavelEstado;
-            await _alunoRepository.SalvarAlteracoesAsync(cancellationToken);
-
-            return Mapear(aluno);
+            return Mapear(aluno!);
         }
+
+        // E-mail sem espacos nas pontas; vazio ou so espacos vira nulo (varios alunos sem e-mail continuam permitidos).
+        private static string? NormalizarEmail(string? email) => string.IsNullOrWhiteSpace(email) ? null : email.Trim();
 
         public async Task<AlunoResponse> AtualizarAsync(int id, AtualizarAlunoRequest request, CancellationToken cancellationToken = default)
         {
@@ -124,7 +132,13 @@ namespace SPI.Application.Alunos.Services
             aluno.Cpf = request.Cpf ?? aluno.Cpf;
             aluno.TelefoneAluno = request.TelefoneAluno ?? aluno.TelefoneAluno;
             aluno.TelefoneResponsavel = request.TelefoneResponsavel ?? aluno.TelefoneResponsavel;
-            aluno.Email = request.Email ?? aluno.Email;
+            var emailNovo = NormalizarEmail(request.Email);
+            if (_emailLogin is not null && emailNovo is not null && !string.Equals(emailNovo, aluno.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                await _emailLogin.GarantirLivreAsync(emailNovo, ignorarAlunoId: id, cancellationToken: cancellationToken);
+            }
+
+            aluno.Email = emailNovo ?? aluno.Email;
             aluno.EmailResponsavel = request.EmailResponsavel ?? aluno.EmailResponsavel;
             aluno.ValorAula = request.ValorAula;
             aluno.Cep = request.Cep ?? aluno.Cep;
