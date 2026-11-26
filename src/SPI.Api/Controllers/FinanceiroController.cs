@@ -1,3 +1,4 @@
+using SPI.Api.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SPI.Application.Financeiro.Services;
@@ -8,6 +9,7 @@ namespace SPI.Api.Controllers
     [Route("api/financeiro")]
     [ApiController]
     [Authorize(Roles = nameof(PerfilUsuario.Professor))]
+    [PeriodoValido("periodoInicio", "periodoFim")]
     public class FinanceiroController : ControllerBase
     {
         private readonly IFinanceiroService _financeiroService;
@@ -19,6 +21,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("visao-geral")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para obter a Visao Geral Financeira: receitas (recebido, a

@@ -1,3 +1,4 @@
+using SPI.Api.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SPI.Application.Dashboard.Services;
@@ -8,6 +9,7 @@ namespace SPI.Api.Controllers
     [Route("api/dashboard")]
     [ApiController]
     [Authorize(Roles = nameof(PerfilUsuario.Professor))]
+    [PeriodoValido("periodoInicio", "periodoFim")]
     public class DashboardController : ControllerBase
     {
         private readonly IDashboardService _dashboardService;
@@ -19,6 +21,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para obter os indicadores resumidos do dashboard (Estoria 11)

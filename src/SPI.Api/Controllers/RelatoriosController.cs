@@ -1,3 +1,4 @@
+using SPI.Api.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SPI.Application.Relatorios.Services;
@@ -8,6 +9,7 @@ namespace SPI.Api.Controllers
     [Route("api/relatorios")]
     [ApiController]
     [Authorize(Roles = nameof(PerfilUsuario.Professor))]
+    [PeriodoValido("inicio", "fim")]
     public class RelatoriosController : ControllerBase
     {
         private readonly IRelatorioService _relatorioService;
@@ -19,6 +21,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("agenda")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para o Relatorio de Agenda (Estoria 12)
@@ -38,6 +41,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("historico-aluno/{alunoId}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
@@ -57,6 +61,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("pagamentos")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para o Relatorio de Pagamentos (Estoria 14)
@@ -74,6 +79,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("financeiro")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para o Relatorio Financeiro (Estoria 15)
@@ -94,6 +100,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("indicadores-financeiros")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para os indicadores financeiros da "Visão de Indicadores" (Sprint 3 da evolucao do Financeiro)
@@ -112,6 +119,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("periodo-agenda")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para o Relatorio do Periodo da Agenda (Estoria 16)
@@ -148,6 +156,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet("materias")]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>
         /// Endpoint para o Relatorio de Materias (Estoria 18)
