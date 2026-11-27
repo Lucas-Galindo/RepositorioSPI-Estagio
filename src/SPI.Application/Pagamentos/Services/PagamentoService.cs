@@ -147,18 +147,11 @@ namespace SPI.Application.Pagamentos.Services
                 throw new NaoEncontradoException("Categoria de receita nao encontrada.");
             }
 
-            // specs/088: conta paga ou cancelada so muda descricao, categoria e observacoes. O formulario reenvia tudo, entao
-            // so e recusado o que mudaria de fato.
-            if (pagamento.Status is "Pago" or "Cancelado"
-                && ((request.ValorFinal is { } valor && valor != pagamento.ValorFinal)
-                    || (request.DataVencimento is { } vencimento && vencimento != pagamento.DataVencimento)
-                    || (request.FormaPagamentoId is { } forma && forma != pagamento.FormaPagamentoId)
-                    || (request.Competencia is { } competencia
-                        && (pagamento.Competencia?.Year != competencia.Year || pagamento.Competencia?.Month != competencia.Month))))
-            {
-                throw new ConflitoException(
-                    "Conta paga ou cancelada: volte a conta para Pendente antes de mudar valor, vencimento, forma de pagamento ou competencia.");
-            }
+            ContaEncerrada.GarantirSemMudanca(pagamento.Status,
+                request.ValorFinal, pagamento.ValorFinal,
+                request.DataVencimento, pagamento.DataVencimento,
+                request.FormaPagamentoId, pagamento.FormaPagamentoId,
+                request.Competencia, pagamento.Competencia);
 
             // Campos nao informados no request mantem o valor atual; texto enviado vazio e apagado (specs/088).
             pagamento.Descricao = TextoOpcional.Aplicar(request.Descricao, pagamento.Descricao);

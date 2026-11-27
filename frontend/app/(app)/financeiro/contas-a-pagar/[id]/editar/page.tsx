@@ -75,12 +75,13 @@ export default function EditarContaAPagarPage({ params }: { params: Promise<{ id
         {
           descricao: descricao || null,
           categoriaDespesaId: categoriaDespesaId ? Number(categoriaDespesaId) : null,
-          favorecido: favorecido || null,
+          // specs/089: texto vazio apaga o campo (null significaria "mantenha").
+          favorecido,
           valor: valor ? Number(valor) : null,
           competencia: competencia ? `${competencia}-01` : null,
           dataVencimento: dataVencimento || null,
           formaPagamentoId: formaPagamentoId ? Number(formaPagamentoId) : null,
-          observacoes: observacoes || null,
+          observacoes,
         },
         sessao.accessToken
       );

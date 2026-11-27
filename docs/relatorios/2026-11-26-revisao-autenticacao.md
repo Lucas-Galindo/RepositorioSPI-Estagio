@@ -36,4 +36,3 @@ Decisões de 2026-11-26: sem expiração por inatividade; login do aluno recusad
 - Frontend: `tsc`, `eslint` e `build` sem erro.
 - Não verificado: o vencimento real do token (esperar 20 minutos) e o envio do código por e-mail depois da invalidação — parte 8 do roteiro.
 
-Sem commit/push.

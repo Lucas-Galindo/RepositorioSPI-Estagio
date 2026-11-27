@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using SPI.Application.Anexos.Dtos;
 using SPI.Application.Anexos.Services;
+using SPI.Application.Common;
 using SPI.Application.ContasPagar.Dtos;
 using SPI.Domain.Entities;
 using SPI.Domain.Exceptions;
@@ -35,7 +36,8 @@ namespace SPI.Application.ContasPagar.Services
             // "Atrasado" nao e persistido: e um Pendente cuja DataVencimento ja passou
             // (mesma convencao de Pagamento). Ao filtrar por Atrasado, buscamos os
             // Pendentes e deixamos o Mapear calcular/expor o status efetivo.
-            var statusConsulta = status == "Atrasado" ? "Pendente" : status;
+            // specs/089: tambem os antigos gravados como "Atrasado"; quem decide e o status efetivo, abaixo.
+            var statusConsulta = status == "Atrasado" ? null : status;
 
             var contas = await _contaPagarRepository.ListarAsync(categoriaDespesaId, statusConsulta, favorecido, vencimentoInicio, vencimentoFim, cancellationToken);
             var mapeadas = contas.Select(Mapear);
@@ -104,16 +106,21 @@ namespace SPI.Application.ContasPagar.Services
                 throw new NaoEncontradoException("Forma de pagamento nao encontrada.");
             }
 
-            // Campos nao informados no request mantem o valor atual (mesma
-            // convencao usada em PagamentoService.AtualizarAsync).
+            ContaEncerrada.GarantirSemMudanca(contaPagar.Status,
+                request.Valor, contaPagar.Valor,
+                request.DataVencimento, contaPagar.DataVencimento,
+                request.FormaPagamentoId, contaPagar.FormaPagamentoId,
+                request.Competencia, contaPagar.Competencia);
+
+            // Campos nao informados no request mantem o valor atual; texto enviado vazio e apagado (specs/089).
             contaPagar.Descricao = request.Descricao ?? contaPagar.Descricao;
             contaPagar.CategoriaDespesaId = request.CategoriaDespesaId ?? contaPagar.CategoriaDespesaId;
-            contaPagar.Favorecido = request.Favorecido ?? contaPagar.Favorecido;
+            contaPagar.Favorecido = TextoOpcional.Aplicar(request.Favorecido, contaPagar.Favorecido);
             contaPagar.Valor = request.Valor ?? contaPagar.Valor;
             contaPagar.Competencia = request.Competencia ?? contaPagar.Competencia;
             contaPagar.DataVencimento = request.DataVencimento ?? contaPagar.DataVencimento;
             contaPagar.FormaPagamentoId = request.FormaPagamentoId ?? contaPagar.FormaPagamentoId;
-            contaPagar.Observacoes = request.Observacoes ?? contaPagar.Observacoes;
+            contaPagar.Observacoes = TextoOpcional.Aplicar(request.Observacoes, contaPagar.Observacoes);
 
             await _contaPagarRepository.SalvarAlteracoesAsync(cancellationToken);
 
@@ -133,6 +140,14 @@ namespace SPI.Application.ContasPagar.Services
             await _contaPagarRepository.AtualizarStatusViaProcedureAsync(id, request.Status, cancellationToken);
 
             var contaPagarAtualizada = await _contaPagarRepository.ObterPorIdAsync(id, cancellationToken);
+
+            // specs/089: a procedure so PREENCHE a data ao pagar; ao desfazer, ela e apagada aqui.
+            if (request.Status != "Pago" && contaPagarAtualizada!.DataPagamento is not null)
+            {
+                contaPagarAtualizada.DataPagamento = null;
+                await _contaPagarRepository.SalvarAlteracoesAsync(cancellationToken);
+            }
+
             return Mapear(contaPagarAtualizada!);
         }
 

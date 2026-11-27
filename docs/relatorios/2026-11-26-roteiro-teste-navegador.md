@@ -124,3 +124,14 @@ O 8.6 troca a sua senha de verdade: guarde a nova. Reiniciar a API zera os limit
 | 9.8 | Valor `1000000000` | mensagem com o limite | |
 | 9.9 | Anexar um PDF e uma foto e abrir cada um | abrem normalmente | |
 | 9.10 | Depois das 21h, conta que vence hoje | aparece Pendente, não Atrasado | |
+
+## 10. Contas a pagar (089)
+| # | O que fazer | O que deve acontecer | OK? |
+|---|---|---|---|
+| 10.1 | Marcar como Pago e voltar para Pendente | a data de pagamento some | |
+| 10.2 | Abrir uma conta | não existe "Marcar como Atrasado" | |
+| 10.3 | Conta vencida e não paga, filtro Atrasado | aparece | |
+| 10.4 | Editar conta paga mudando o valor | recusa | |
+| 10.5 | Editar conta paga mudando favorecido e observações | salva | |
+| 10.6 | Apagar favorecido e observações | ficam vazios | |
+| 10.7 | Valor `1000000000` | mensagem com o limite | |

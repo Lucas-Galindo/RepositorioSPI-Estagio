@@ -46,4 +46,3 @@ Decisões tomadas em 2026-11-26: mensalidade pausada enquanto o aluno está excl
 - A lista de turmas do cadastro ainda mostra turmas de pacote; ao escolher uma, o sistema recusa com a explicação.
 - Meses em que o aluno ficou excluído não são cobrados depois.
 
-Sem commit/push.

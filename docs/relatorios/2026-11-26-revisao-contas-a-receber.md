@@ -48,4 +48,3 @@ Decisões de 2026-11-26: conta paga ou cancelada não muda de valor, vencimento,
 - A edição não permite apagar categoria nem competência já informadas.
 - Registros antigos gravados como "Atrasado" não entram nas somas de pendentes dos relatórios (não há nenhum no banco local).
 
-Sem commit/push.

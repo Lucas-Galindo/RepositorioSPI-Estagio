@@ -21,19 +21,17 @@ import {
 import { currency, fmtData, fmtMesAno } from "@/lib/format";
 import { ApiError } from "@/lib/api/client";
 
-const STATUS_OPCOES = ["Pendente", "Pago", "Atrasado", "Cancelado"] as const;
+const STATUS_OPCOES = ["Pendente", "Pago", "Cancelado"] as const;
 
 const STATUS_ROTULO_ACAO: Record<(typeof STATUS_OPCOES)[number], string> = {
   Pendente: "Marcar como Pendente",
   Pago: "Marcar como Pago",
-  Atrasado: "Marcar como Atrasado",
   Cancelado: "Cancelar conta",
 };
 
 const STATUS_DESCRICAO_CONFIRMACAO: Record<(typeof STATUS_OPCOES)[number], string> = {
   Pendente: "Marcar esta conta como Pendente novamente?",
   Pago: "Marcar esta conta como Pago? A data de pagamento será preenchida automaticamente com a data de hoje.",
-  Atrasado: "Marcar esta conta como Atrasado?",
   Cancelado:
     "Cancelar esta conta? O registro não será excluído, só encerrado — você pode ver o histórico depois, mas ele deixa de contar como pendente ou pago.",
 };
