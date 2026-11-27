@@ -9,6 +9,7 @@ namespace SPI.Application.Tests.MensalidadeLembrete
 
     public class FakePagamentoRepositoryParaLembreteVencimento : IPagamentoRepository
     {
+        public Task<List<int>> ListarAulasJaCobradasAsync(int alunoId, IReadOnlyCollection<int> aulaIds, CancellationToken cancellationToken = default) => Task.FromResult(new List<int>());
         public List<Pagamento> Pagamentos { get; } = new();
         public int Salvamentos { get; private set; }
 

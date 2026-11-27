@@ -63,7 +63,7 @@ namespace SPI.Application.Alunos.Services
             }
 
             // specs/080: o e-mail e o login; nenhum pode se repetir entre aluno, Professora e Admin. Recusa ANTES de gravar.
-            var email = Limpar(request.Email);
+            var email = TextoOpcional.Limpar(request.Email);
             if (_emailLogin is not null)
             {
                 await _emailLogin.GarantirLivreAsync(email, cancellationToken: cancellationToken);
@@ -92,27 +92,27 @@ namespace SPI.Application.Alunos.Services
                 new NovoAluno(
                     request.Nome,
                     cpf,
-                    Limpar(request.TelefoneAluno),
-                    Limpar(request.TelefoneResponsavel),
+                    TextoOpcional.Limpar(request.TelefoneAluno),
+                    TextoOpcional.Limpar(request.TelefoneResponsavel),
                     email,
                     senhaHash,
-                    Limpar(request.EmailResponsavel),
+                    TextoOpcional.Limpar(request.EmailResponsavel),
                     request.ValorAula,
                     request.Cep,
                     request.Rua,
                     request.Numero,
-                    Limpar(request.Complemento),
-                    Limpar(request.Bairro),
-                    Limpar(request.Cidade),
-                    Limpar(request.Estado),
+                    TextoOpcional.Limpar(request.Complemento),
+                    TextoOpcional.Limpar(request.Bairro),
+                    TextoOpcional.Limpar(request.Cidade),
+                    TextoOpcional.Limpar(request.Estado),
                     mesmoEndereco,
                     mesmoEndereco ? null : request.ResponsavelCep,
                     mesmoEndereco ? null : request.ResponsavelRua,
                     mesmoEndereco ? null : request.ResponsavelNumero,
-                    mesmoEndereco ? null : Limpar(request.ResponsavelComplemento),
-                    mesmoEndereco ? null : Limpar(request.ResponsavelBairro),
-                    mesmoEndereco ? null : Limpar(request.ResponsavelCidade),
-                    mesmoEndereco ? null : Limpar(request.ResponsavelEstado),
+                    mesmoEndereco ? null : TextoOpcional.Limpar(request.ResponsavelComplemento),
+                    mesmoEndereco ? null : TextoOpcional.Limpar(request.ResponsavelBairro),
+                    mesmoEndereco ? null : TextoOpcional.Limpar(request.ResponsavelCidade),
+                    mesmoEndereco ? null : TextoOpcional.Limpar(request.ResponsavelEstado),
                     request.TurmaId),
                 cancellationToken);
 
@@ -121,14 +121,8 @@ namespace SPI.Application.Alunos.Services
             return Mapear(aluno!);
         }
 
-        // Texto sem espacos nas pontas; vazio ou so espacos vira nulo.
-        private static string? Limpar(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
-
-        // specs/086: na edicao, nulo = "nao informado, mantenha"; vazio = "apague".
-        private static string? Aplicar(string? novo, string? atual) => novo is null ? atual : Limpar(novo);
-
         // specs/086: o CPF e gravado e comparado so pelos digitos.
-        private static string? SoDigitos(string? cpf) => Limpar(cpf)?.Replace(".", string.Empty).Replace("-", string.Empty);
+        private static string? SoDigitos(string? cpf) => TextoOpcional.Limpar(cpf)?.Replace(".", string.Empty).Replace("-", string.Empty);
 
         public async Task<AlunoResponse> AtualizarAsync(int id, AtualizarAlunoRequest request, CancellationToken cancellationToken = default)
         {
@@ -145,32 +139,32 @@ namespace SPI.Application.Alunos.Services
             // nao limpa o resto); texto vazio significa que a professora apagou o campo (specs/086).
             aluno.Nome = request.Nome;
             aluno.Cpf = request.Cpf is null ? aluno.Cpf : cpfNovo;
-            aluno.TelefoneAluno = Aplicar(request.TelefoneAluno, aluno.TelefoneAluno);
-            aluno.TelefoneResponsavel = Aplicar(request.TelefoneResponsavel, aluno.TelefoneResponsavel);
-            var emailNovo = Limpar(request.Email);
+            aluno.TelefoneAluno = TextoOpcional.Aplicar(request.TelefoneAluno, aluno.TelefoneAluno);
+            aluno.TelefoneResponsavel = TextoOpcional.Aplicar(request.TelefoneResponsavel, aluno.TelefoneResponsavel);
+            var emailNovo = TextoOpcional.Limpar(request.Email);
             if (_emailLogin is not null && emailNovo is not null && !string.Equals(emailNovo, aluno.Email, StringComparison.OrdinalIgnoreCase))
             {
                 await _emailLogin.GarantirLivreAsync(emailNovo, ignorarAlunoId: id, cancellationToken: cancellationToken);
             }
 
             aluno.Email = emailNovo ?? aluno.Email;
-            aluno.EmailResponsavel = Aplicar(request.EmailResponsavel, aluno.EmailResponsavel);
+            aluno.EmailResponsavel = TextoOpcional.Aplicar(request.EmailResponsavel, aluno.EmailResponsavel);
             aluno.ValorAula = request.ValorAula;
-            aluno.Cep = Aplicar(request.Cep, aluno.Cep);
-            aluno.Rua = Aplicar(request.Rua, aluno.Rua);
-            aluno.Numero = Aplicar(request.Numero, aluno.Numero);
-            aluno.Complemento = Aplicar(request.Complemento, aluno.Complemento);
-            aluno.Bairro = Aplicar(request.Bairro, aluno.Bairro);
-            aluno.Cidade = Aplicar(request.Cidade, aluno.Cidade);
-            aluno.Estado = Aplicar(request.Estado, aluno.Estado);
+            aluno.Cep = TextoOpcional.Aplicar(request.Cep, aluno.Cep);
+            aluno.Rua = TextoOpcional.Aplicar(request.Rua, aluno.Rua);
+            aluno.Numero = TextoOpcional.Aplicar(request.Numero, aluno.Numero);
+            aluno.Complemento = TextoOpcional.Aplicar(request.Complemento, aluno.Complemento);
+            aluno.Bairro = TextoOpcional.Aplicar(request.Bairro, aluno.Bairro);
+            aluno.Cidade = TextoOpcional.Aplicar(request.Cidade, aluno.Cidade);
+            aluno.Estado = TextoOpcional.Aplicar(request.Estado, aluno.Estado);
             aluno.ResponsavelMesmoEndereco = request.ResponsavelMesmoEndereco;
-            aluno.ResponsavelCep = request.ResponsavelMesmoEndereco ? null : Aplicar(request.ResponsavelCep, aluno.ResponsavelCep);
-            aluno.ResponsavelRua = request.ResponsavelMesmoEndereco ? null : Aplicar(request.ResponsavelRua, aluno.ResponsavelRua);
-            aluno.ResponsavelNumero = request.ResponsavelMesmoEndereco ? null : Aplicar(request.ResponsavelNumero, aluno.ResponsavelNumero);
-            aluno.ResponsavelComplemento = request.ResponsavelMesmoEndereco ? null : Aplicar(request.ResponsavelComplemento, aluno.ResponsavelComplemento);
-            aluno.ResponsavelBairro = request.ResponsavelMesmoEndereco ? null : Aplicar(request.ResponsavelBairro, aluno.ResponsavelBairro);
-            aluno.ResponsavelCidade = request.ResponsavelMesmoEndereco ? null : Aplicar(request.ResponsavelCidade, aluno.ResponsavelCidade);
-            aluno.ResponsavelEstado = request.ResponsavelMesmoEndereco ? null : Aplicar(request.ResponsavelEstado, aluno.ResponsavelEstado);
+            aluno.ResponsavelCep = request.ResponsavelMesmoEndereco ? null : TextoOpcional.Aplicar(request.ResponsavelCep, aluno.ResponsavelCep);
+            aluno.ResponsavelRua = request.ResponsavelMesmoEndereco ? null : TextoOpcional.Aplicar(request.ResponsavelRua, aluno.ResponsavelRua);
+            aluno.ResponsavelNumero = request.ResponsavelMesmoEndereco ? null : TextoOpcional.Aplicar(request.ResponsavelNumero, aluno.ResponsavelNumero);
+            aluno.ResponsavelComplemento = request.ResponsavelMesmoEndereco ? null : TextoOpcional.Aplicar(request.ResponsavelComplemento, aluno.ResponsavelComplemento);
+            aluno.ResponsavelBairro = request.ResponsavelMesmoEndereco ? null : TextoOpcional.Aplicar(request.ResponsavelBairro, aluno.ResponsavelBairro);
+            aluno.ResponsavelCidade = request.ResponsavelMesmoEndereco ? null : TextoOpcional.Aplicar(request.ResponsavelCidade, aluno.ResponsavelCidade);
+            aluno.ResponsavelEstado = request.ResponsavelMesmoEndereco ? null : TextoOpcional.Aplicar(request.ResponsavelEstado, aluno.ResponsavelEstado);
 
             await _alunoRepository.SalvarAlteracoesAsync(cancellationToken);
 

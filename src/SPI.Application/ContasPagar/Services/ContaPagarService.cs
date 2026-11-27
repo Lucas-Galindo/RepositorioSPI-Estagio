@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using SPI.Application.Anexos.Dtos;
+using SPI.Application.Anexos.Services;
 using SPI.Application.ContasPagar.Dtos;
 using SPI.Domain.Entities;
 using SPI.Domain.Exceptions;
@@ -76,7 +77,7 @@ namespace SPI.Application.ContasPagar.Services
                 FormaPagamentoId = request.FormaPagamentoId,
                 Observacoes = request.Observacoes,
                 Status = request.Status,
-                DataPagamento = request.Status == "Pago" ? DateOnly.FromDateTime(DateTime.UtcNow) : null
+                DataPagamento = request.Status == "Pago" ? DateOnly.FromDateTime(DateTime.Now) : null
             };
 
             await _contaPagarRepository.AdicionarAsync(contaPagar, cancellationToken);
@@ -144,8 +145,8 @@ namespace SPI.Application.ContasPagar.Services
             await arquivo.CopyToAsync(stream, cancellationToken);
 
             contaPagar.ArquivoConteudo = stream.ToArray();
-            contaPagar.ArquivoNomeOriginal = arquivo.FileName;
-            contaPagar.ArquivoTipoMime = arquivo.ContentType;
+            contaPagar.ArquivoNomeOriginal = AnexoValidator.NomeSeguro(arquivo.FileName);
+            contaPagar.ArquivoTipoMime = AnexoValidator.TipoPeloConteudo(contaPagar.ArquivoConteudo) ?? "application/octet-stream";
             contaPagar.ArquivoTamanhoBytes = (int)arquivo.Length;
             contaPagar.ArquivoDataUpload = DateTime.UtcNow;
 
@@ -168,12 +169,12 @@ namespace SPI.Application.ContasPagar.Services
                 return null;
             }
 
-            return (contaPagar.ArquivoConteudo, contaPagar.ArquivoTipoMime!, contaPagar.ArquivoNomeOriginal!);
+            return (contaPagar.ArquivoConteudo, AnexoValidator.TipoPeloConteudo(contaPagar.ArquivoConteudo) ?? "application/octet-stream", contaPagar.ArquivoNomeOriginal!);
         }
 
         private static ContaPagarResponse Mapear(ContaPagar contaPagar)
         {
-            var statusEfetivo = contaPagar.Status == "Pendente" && contaPagar.DataVencimento < DateOnly.FromDateTime(DateTime.UtcNow)
+            var statusEfetivo = contaPagar.Status == "Pendente" && contaPagar.DataVencimento < DateOnly.FromDateTime(DateTime.Now)
                 ? "Atrasado"
                 : contaPagar.Status;
 

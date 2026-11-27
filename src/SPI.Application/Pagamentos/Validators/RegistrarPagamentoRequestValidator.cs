@@ -11,6 +11,8 @@ namespace SPI.Application.Pagamentos.Validators
         public RegistrarPagamentoRequestValidator()
         {
             RuleFor(x => x.Descricao).TamanhoMaximo(255, "Descricao");
+            // specs/088: DECIMAL(10,2) no banco.
+            RuleFor(x => x.ValorFinal).LessThanOrEqualTo(99_999_999.99m).WithMessage("O Valor final deve ser no maximo 99999999,99.");
             RuleFor(x => x.Observacoes).TamanhoMaximo(ValidationExtensions.LimiteObservacoes, "Observacoes");
 
             RuleFor(x => x.AlunoId).GreaterThan(0).WithMessage("O campo AlunoId e obrigatorio.");

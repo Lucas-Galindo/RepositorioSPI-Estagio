@@ -125,6 +125,13 @@ namespace SPI.Infrastructure.Repositories
                 .Where(p => p.VinculoCobrancaId == vinculoId && p.Status == "Pendente" && p.DataVencimento > hoje)
                 .ToListAsync(cancellationToken);
 
+        public Task<List<int>> ListarAulasJaCobradasAsync(int alunoId, IReadOnlyCollection<int> aulaIds, CancellationToken cancellationToken = default) =>
+            _dbContext.PagamentosAula
+                .Where(pa => aulaIds.Contains(pa.AulaId) && pa.Pagamento.AlunoId == alunoId && pa.Pagamento.Status != "Cancelado")
+                .Select(pa => pa.AulaId)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
         public async Task VincularAulaAsync(int pagamentoId, int aulaId, CancellationToken cancellationToken = default) =>
             await _dbContext.PagamentosAula.AddAsync(new PagamentoAula { PagamentoId = pagamentoId, AulaId = aulaId }, cancellationToken);
 

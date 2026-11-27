@@ -72,13 +72,14 @@ export default function EditarContaAReceberPage({ params }: { params: Promise<{ 
       const atualizado = await editarPagamento(
         pagamento.id,
         {
-          descricao: descricao || null,
+          // specs/088: texto vazio apaga o campo (null significaria "mantenha").
+          descricao,
           categoriaReceitaId: categoriaReceitaId ? Number(categoriaReceitaId) : null,
           formaPagamentoId: formaPagamentoId ? Number(formaPagamentoId) : null,
           dataVencimento: dataVencimento || null,
           competencia: competencia ? `${competencia}-01` : null,
           valorFinal: valorFinal ? Number(valorFinal) : null,
-          observacoes: observacoes || null,
+          observacoes,
         },
         sessao.accessToken
       );

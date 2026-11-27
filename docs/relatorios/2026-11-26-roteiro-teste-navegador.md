@@ -110,3 +110,17 @@ A pausa da mensalidade de aluno excluído acontece na geração mensal automáti
 | 8.7 | Pedir o código 4 vezes seguidas | "Muitos pedidos. Aguarde 15 minuto(s) e tente novamente." | |
 
 O 8.6 troca a sua senha de verdade: guarde a nova. Reiniciar a API zera os limites.
+
+## 9. Contas a receber (088)
+| # | O que fazer | O que deve acontecer | OK? |
+|---|---|---|---|
+| 9.1 | Marcar uma conta como Pago e depois voltar para Pendente | a data de pagamento some | |
+| 9.2 | Abrir uma conta | não existe mais o botão "Marcar como Atrasado" | |
+| 9.3 | Conta vencida e não paga, filtro "Atrasado" | aparece | |
+| 9.4 | Editar uma conta paga mudando o valor | recusa dizendo para voltar a Pendente | |
+| 9.5 | Editar uma conta paga mudando só as observações | salva | |
+| 9.6 | Editar e apagar descrição e observações | ficam vazias | |
+| 9.7 | Nova conta com uma aula que já tem conta | recusa dizendo a data da aula | |
+| 9.8 | Valor `1000000000` | mensagem com o limite | |
+| 9.9 | Anexar um PDF e uma foto e abrir cada um | abrem normalmente | |
+| 9.10 | Depois das 21h, conta que vence hoje | aparece Pendente, não Atrasado | |

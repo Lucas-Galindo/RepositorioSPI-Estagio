@@ -593,7 +593,7 @@ namespace SPI.Application.VinculosCobranca.Services
                         Vencimento = p.DataVencimento,
                         Valor = p.ValorFinal,
                         // O mesmo status de Contas a Receber (inclusive "Atrasado"), com a mesma data de referencia do PagamentoService.
-                        Status = p.StatusEfetivo(DateOnly.FromDateTime(DateTime.UtcNow)),
+                        Status = p.StatusEfetivo(DateOnly.FromDateTime(DateTime.Now)),
                     })
                     .ToList();
             }

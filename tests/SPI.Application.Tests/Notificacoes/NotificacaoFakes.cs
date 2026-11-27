@@ -117,6 +117,7 @@ namespace SPI.Application.Tests.Notificacoes
     // regra da query real (Pendente e vencimento antes de hoje).
     public class FakePagamentoRepositoryParaNotificacao : IPagamentoRepository
     {
+        public Task<List<int>> ListarAulasJaCobradasAsync(int alunoId, IReadOnlyCollection<int> aulaIds, CancellationToken cancellationToken = default) => Task.FromResult(new List<int>());
         public List<Pagamento> Pagamentos { get; } = new();
 
         public Task<List<Pagamento>> ListarPendentesVencidosAsync(DateOnly hoje, CancellationToken cancellationToken = default) =>

@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using SPI.Application.Anexos.Dtos;
+using SPI.Application.Anexos.Services;
+using SPI.Application.Common;
 using SPI.Application.Pagamentos.Dtos;
 using SPI.Domain.Entities;
 using SPI.Domain.Exceptions;
@@ -39,7 +41,8 @@ namespace SPI.Application.Pagamentos.Services
             // "Atrasado" nao e persistido: e um Pendente cuja DataVencimento ja passou
             // (ver 02_criacao_tabelas.sql). Ao filtrar por Atrasado, buscamos os
             // Pendentes e deixamos o Mapear calcular/expor o status efetivo.
-            var statusConsulta = status == "Atrasado" ? "Pendente" : status;
+            // specs/088: tambem os antigos gravados como "Atrasado"; quem decide e o status efetivo, abaixo.
+            var statusConsulta = status == "Atrasado" ? null : status;
 
             var pagamentos = await _pagamentoRepository.ListarAsync(alunoId, statusConsulta, vencimentoInicio, vencimentoFim, cancellationToken);
             var mapeados = pagamentos.Select(Mapear);
@@ -77,11 +80,28 @@ namespace SPI.Application.Pagamentos.Services
                 throw new NaoEncontradoException("Categoria de receita nao encontrada.");
             }
 
-            foreach (var aulaId in request.AulaIds)
+            // specs/088: cada aula uma vez, do proprio aluno e ainda nao cobrada em conta nao cancelada.
+            var aulaIds = request.AulaIds.Distinct().ToList();
+            var aulas = new List<Aula>();
+            foreach (var aulaId in aulaIds)
             {
-                if (await _aulaRepository.ObterPorIdAsync(aulaId, cancellationToken) is null)
+                var aula = await _aulaRepository.ObterPorIdAsync(aulaId, cancellationToken)
+                    ?? throw new NaoEncontradoException($"Aula {aulaId} nao encontrada.");
+                if (!aula.AulaAlunos.Any(aa => aa.AlunoId == request.AlunoId))
                 {
-                    throw new NaoEncontradoException($"Aula {aulaId} nao encontrada.");
+                    throw new ConflitoException($"A aula de {aula.DataInicio:dd/MM/yyyy} nao e deste aluno.");
+                }
+
+                aulas.Add(aula);
+            }
+
+            if (aulaIds.Count > 0)
+            {
+                var cobradas = await _pagamentoRepository.ListarAulasJaCobradasAsync(request.AlunoId, aulaIds, cancellationToken);
+                if (cobradas.Count > 0)
+                {
+                    var datas = string.Join(", ", aulas.Where(a => cobradas.Contains(a.Id)).Select(a => a.DataInicio.ToString("dd/MM/yyyy")));
+                    throw new ConflitoException($"Ja existe conta a receber para a(s) aula(s) de {datas}.");
                 }
             }
 
@@ -98,18 +118,12 @@ namespace SPI.Application.Pagamentos.Services
                 Observacoes = request.Observacoes,
                 // Pagamento ja registrado como pago nasce com a data de pagamento de hoje (em UTC);
                 // nos demais status ela fica vazia ate a baixa (ver AtualizarStatusAsync).
-                DataPagamento = request.Status == "Pago" ? DateOnly.FromDateTime(DateTime.UtcNow) : null
+                DataPagamento = request.Status == "Pago" ? DateOnly.FromDateTime(DateTime.Now) : null,
+                // specs/088: a conta e as aulas dela entram num unico salvamento (tudo ou nada).
+                PagamentosAula = aulaIds.Select(aulaId => new PagamentoAula { AulaId = aulaId }).ToList()
             };
 
-            // Dois salvamentos: o pagamento precisa existir (ter Id) antes de as aulas serem vinculadas
-            // a ele. Os dois nao rodam na mesma transacao.
             await _pagamentoRepository.AdicionarAsync(pagamento, cancellationToken);
-            await _pagamentoRepository.SalvarAlteracoesAsync(cancellationToken);
-
-            foreach (var aulaId in request.AulaIds)
-            {
-                await _pagamentoRepository.VincularAulaAsync(pagamento.Id, aulaId, cancellationToken);
-            }
             await _pagamentoRepository.SalvarAlteracoesAsync(cancellationToken);
 
             var pagamentoCompleto = await _pagamentoRepository.ObterPorIdAsync(pagamento.Id, cancellationToken);
@@ -133,16 +147,27 @@ namespace SPI.Application.Pagamentos.Services
                 throw new NaoEncontradoException("Categoria de receita nao encontrada.");
             }
 
-            // Campos nao informados no request mantem o valor atual (mesma
-            // convencao usada em AlunoService/MateriaService/ProfessorService,
-            // para evitar apagar dados existentes em uma atualizacao parcial).
-            pagamento.Descricao = request.Descricao ?? pagamento.Descricao;
+            // specs/088: conta paga ou cancelada so muda descricao, categoria e observacoes. O formulario reenvia tudo, entao
+            // so e recusado o que mudaria de fato.
+            if (pagamento.Status is "Pago" or "Cancelado"
+                && ((request.ValorFinal is { } valor && valor != pagamento.ValorFinal)
+                    || (request.DataVencimento is { } vencimento && vencimento != pagamento.DataVencimento)
+                    || (request.FormaPagamentoId is { } forma && forma != pagamento.FormaPagamentoId)
+                    || (request.Competencia is { } competencia
+                        && (pagamento.Competencia?.Year != competencia.Year || pagamento.Competencia?.Month != competencia.Month))))
+            {
+                throw new ConflitoException(
+                    "Conta paga ou cancelada: volte a conta para Pendente antes de mudar valor, vencimento, forma de pagamento ou competencia.");
+            }
+
+            // Campos nao informados no request mantem o valor atual; texto enviado vazio e apagado (specs/088).
+            pagamento.Descricao = TextoOpcional.Aplicar(request.Descricao, pagamento.Descricao);
             pagamento.CategoriaReceitaId = request.CategoriaReceitaId ?? pagamento.CategoriaReceitaId;
             pagamento.FormaPagamentoId = request.FormaPagamentoId ?? pagamento.FormaPagamentoId;
             pagamento.DataVencimento = request.DataVencimento ?? pagamento.DataVencimento;
             pagamento.ValorFinal = request.ValorFinal ?? pagamento.ValorFinal;
             pagamento.Competencia = request.Competencia ?? pagamento.Competencia;
-            pagamento.Observacoes = request.Observacoes ?? pagamento.Observacoes;
+            pagamento.Observacoes = TextoOpcional.Aplicar(request.Observacoes, pagamento.Observacoes);
 
             await _pagamentoRepository.SalvarAlteracoesAsync(cancellationToken);
 
@@ -162,6 +187,14 @@ namespace SPI.Application.Pagamentos.Services
             await _pagamentoRepository.AtualizarStatusViaProcedureAsync(id, request.Status, cancellationToken);
 
             var pagamentoAtualizado = await _pagamentoRepository.ObterPorIdAsync(id, cancellationToken);
+
+            // specs/088: a procedure so PREENCHE a data ao pagar; ao desfazer, ela e apagada aqui.
+            if (request.Status != "Pago" && pagamentoAtualizado!.DataPagamento is not null)
+            {
+                pagamentoAtualizado.DataPagamento = null;
+                await _pagamentoRepository.SalvarAlteracoesAsync(cancellationToken);
+            }
+
             return Mapear(pagamentoAtualizado!);
         }
 
@@ -174,8 +207,8 @@ namespace SPI.Application.Pagamentos.Services
             await arquivo.CopyToAsync(stream, cancellationToken);
 
             pagamento.ArquivoConteudo = stream.ToArray();
-            pagamento.ArquivoNomeOriginal = arquivo.FileName;
-            pagamento.ArquivoTipoMime = arquivo.ContentType;
+            pagamento.ArquivoNomeOriginal = AnexoValidator.NomeSeguro(arquivo.FileName);
+            pagamento.ArquivoTipoMime = AnexoValidator.TipoPeloConteudo(pagamento.ArquivoConteudo) ?? "application/octet-stream";
             pagamento.ArquivoTamanhoBytes = (int)arquivo.Length;
             pagamento.ArquivoDataUpload = DateTime.UtcNow;
 
@@ -198,12 +231,12 @@ namespace SPI.Application.Pagamentos.Services
                 return null;
             }
 
-            return (pagamento.ArquivoConteudo, pagamento.ArquivoTipoMime!, pagamento.ArquivoNomeOriginal!);
+            return (pagamento.ArquivoConteudo, AnexoValidator.TipoPeloConteudo(pagamento.ArquivoConteudo) ?? "application/octet-stream", pagamento.ArquivoNomeOriginal!);
         }
 
         private static PagamentoResponse Mapear(Pagamento pagamento)
         {
-            var statusEfetivo = pagamento.StatusEfetivo(DateOnly.FromDateTime(DateTime.UtcNow));
+            var statusEfetivo = pagamento.StatusEfetivo(DateOnly.FromDateTime(DateTime.Now));
 
             return new PagamentoResponse
             {

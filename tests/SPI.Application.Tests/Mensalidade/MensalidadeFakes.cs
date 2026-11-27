@@ -35,6 +35,7 @@ namespace SPI.Application.Tests.Mensalidade
 
     public class FakePagamentoRepositoryParaMensalidade : IPagamentoRepository
     {
+        public Task<List<int>> ListarAulasJaCobradasAsync(int alunoId, IReadOnlyCollection<int> aulaIds, CancellationToken cancellationToken = default) => Task.FromResult(new List<int>());
         private int _proximoId = 1;
 
         public List<Pagamento> Gerados { get; } = new();

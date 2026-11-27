@@ -20,6 +20,7 @@ namespace SPI.Application.Tests.VinculosCobranca
         // de vinculos (um unico SalvarAlteracoesAsync), como o contexto compartilhado do banco real.
         private sealed class PagamentosFake : IPagamentoRepository
         {
+            public Task<List<int>> ListarAulasJaCobradasAsync(int alunoId, IReadOnlyCollection<int> aulaIds, CancellationToken cancellationToken = default) => Task.FromResult(new List<int>());
             private int _proximoId = 1;
             public List<Pagamento> Pagamentos { get; } = new();
             public int ChamadasListarPorVinculos { get; private set; }

@@ -40,7 +40,7 @@ namespace SPI.Infrastructure.Repositories
                 return 0m;
             }
 
-            var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+            var hoje = DateOnly.FromDateTime(DateTime.Now);
 
             // "Atrasado" nao e persistido (e um Pendente vencido); somar por
             // status "Pendente" ja cobre os dois casos do relatorio. Quando
@@ -108,7 +108,7 @@ namespace SPI.Infrastructure.Repositories
             int? turmaId = null, int? materiaId = null, int? alunoId = null,
             string? turmaNome = null, string? materiaNome = null, string? alunoBusca = null)
         {
-            var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+            var hoje = DateOnly.FromDateTime(DateTime.Now);
             var query = AplicarFiltroReceitaPorNome(
                 AplicarFiltroReceita(
                     _dbContext.Pagamentos.Where(p => p.Status == "Pendente"),
@@ -125,7 +125,7 @@ namespace SPI.Infrastructure.Repositories
 
         public async Task<(decimal AVencer, decimal Atrasado)> ObterDespesasPendentesSegregadasAsync(CancellationToken cancellationToken = default)
         {
-            var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+            var hoje = DateOnly.FromDateTime(DateTime.Now);
             var pendentes = await _dbContext.ContasPagar
                 .Where(c => c.Status == "Pendente")
                 .Select(c => new { c.Valor, c.DataVencimento })
@@ -139,7 +139,7 @@ namespace SPI.Infrastructure.Repositories
         public Task<List<Pagamento>> ObterProximasContasAReceberAsync(
             int dias, CancellationToken cancellationToken = default, string? turmaNome = null, string? materiaNome = null, string? alunoBusca = null)
         {
-            var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+            var hoje = DateOnly.FromDateTime(DateTime.Now);
             var limite = hoje.AddDays(dias);
 
             var query = AplicarFiltroReceitaPorNome(
@@ -151,7 +151,7 @@ namespace SPI.Infrastructure.Repositories
 
         public Task<List<ContaPagar>> ObterProximasContasAPagarAsync(int dias, CancellationToken cancellationToken = default)
         {
-            var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+            var hoje = DateOnly.FromDateTime(DateTime.Now);
             var limite = hoje.AddDays(dias);
 
             return _dbContext.ContasPagar
@@ -345,7 +345,7 @@ namespace SPI.Infrastructure.Repositories
             DateOnly inicio, DateOnly fim, CancellationToken cancellationToken = default,
             int? turmaId = null, int? materiaId = null, int? alunoId = null)
         {
-            var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+            var hoje = DateOnly.FromDateTime(DateTime.Now);
             var query = AplicarFiltroReceita(
                 _dbContext.Pagamentos.Where(p => p.Status != "Cancelado" && p.DataVencimento >= inicio && p.DataVencimento <= fim),
                 turmaId, materiaId, alunoId);

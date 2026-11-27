@@ -42,6 +42,8 @@ namespace SPI.Domain.Repositories
         // exclusao do plano cancelar so essas). O que vence hoje, o que ja venceu e o que foi pago nao entra.
         Task<List<Pagamento>> ListarPendentesFuturosDoVinculoAsync(int vinculoId, DateOnly hoje, CancellationToken cancellationToken = default);
 
+        // specs/088: das aulas informadas, quais ja estao numa conta nao cancelada deste aluno.
+        Task<List<int>> ListarAulasJaCobradasAsync(int alunoId, IReadOnlyCollection<int> aulaIds, CancellationToken cancellationToken = default);
         Task VincularAulaAsync(int pagamentoId, int aulaId, CancellationToken cancellationToken = default);
 
         // Chama sp_atualizar_status_pagamento (04_procedures.sql): preenche
