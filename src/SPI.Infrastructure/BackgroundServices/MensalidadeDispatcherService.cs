@@ -90,6 +90,12 @@ namespace SPI.Infrastructure.BackgroundServices
 
             foreach (var vinculo in vinculos)
             {
+                // specs/086: aluno excluido nao gera cobranca nova. O vinculo fica como esta e volta a cobrar na reativacao.
+                if (vinculo.Aluno is { Ativo: false })
+                {
+                    continue;
+                }
+
                 try
                 {
                     if (await pagamentoRepository.ExisteMensalidadeGeradaAsync(vinculo.Id, competencia, cancellationToken))

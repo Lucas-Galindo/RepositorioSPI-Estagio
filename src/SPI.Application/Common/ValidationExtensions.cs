@@ -33,6 +33,13 @@ namespace SPI.Application.Common
         public static IRuleBuilderOptions<T, string?> TamanhoMaximo<T>(this IRuleBuilder<T, string?> ruleBuilder, int limite, string campo) =>
             ruleBuilder.MaximumLength(limite).WithMessage($"O campo {campo} deve ter no maximo {limite} caracteres.");
 
+        private static readonly Regex FormatoCpf = new(@"^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$", RegexOptions.Compiled);
+
+        // specs/086: so digitos ou o formato 000.000.000-00. Antes, letras e simbolos eram ignorados na conferencia e gravados.
+        public static IRuleBuilderOptions<T, string> CpfDeAluno<T>(this IRuleBuilder<T, string> ruleBuilder) =>
+            ruleBuilder
+                .Must(cpf => FormatoCpf.IsMatch(cpf.Trim()) && CpfValidator.EhValido(cpf)).WithMessage("O CPF informado e invalido.");
+
         public static IRuleBuilderOptions<T, string> CpfValido<T>(this IRuleBuilder<T, string> ruleBuilder) =>
             ruleBuilder
                 .NotEmpty().WithMessage("O campo CPF e obrigatorio.")

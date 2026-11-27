@@ -1,3 +1,4 @@
+using SPI.Application.Turmas;
 using SPI.Application.VinculosCobranca.Dtos;
 using SPI.Domain.Entities;
 using SPI.Domain.Enums;
@@ -442,6 +443,13 @@ namespace SPI.Application.VinculosCobranca.Services
         {
             if (!turma.AlunosTurma.Any(at => at.AlunoId == alunoId))
             {
+                // specs/086: aluno excluido nao entra em turma, nem pelo cadastro de pacote.
+                var aluno = await _alunoRepository.ObterPorIdAsync(alunoId, cancellationToken);
+                if (aluno is not null)
+                {
+                    RegrasDeMatricula.GarantirAlunoAtivo(aluno);
+                }
+
                 await _turmaRepository.VincularAlunoAsync(turma.Id, alunoId, cancellationToken);
             }
         }

@@ -21,6 +21,24 @@ namespace SPI.Application.Tests.Mensalidade
             return (vinculos, pagamentos, categorias);
         }
 
+        // specs/086: aluno excluido nao gera cobranca; reativado volta a gerar, sem mexer no vinculo.
+        [Fact]
+        public async Task Aluno_excluido_nao_gera_cobranca_e_reativado_volta_a_gerar()
+        {
+            var (vinculos, pagamentos, categorias) = CriarFakes();
+            var aluno = new Aluno { Id = 1, Nome = "Ana", Ativo = false };
+            var vinculo = new VinculoCobranca { Id = 1, AlunoId = 1, Aluno = aluno, Modalidade = ModalidadeCobranca.Mensalidade, Valor = 300m, Ativo = true };
+            vinculos.Vinculos.Add(vinculo);
+
+            await MensalidadeDispatcherService.GerarCobrancasDoMesAsync(vinculos, pagamentos, categorias, Competencia, logger: null, CancellationToken.None);
+            Assert.Empty(pagamentos.Gerados);
+            Assert.True(vinculo.Ativo);
+
+            aluno.Ativo = true;
+            await MensalidadeDispatcherService.GerarCobrancasDoMesAsync(vinculos, pagamentos, categorias, Competencia, logger: null, CancellationToken.None);
+            Assert.Single(pagamentos.Gerados);
+        }
+
         [Fact]
         public async Task Vinculo_excluido_nao_gera_cobranca()
         {

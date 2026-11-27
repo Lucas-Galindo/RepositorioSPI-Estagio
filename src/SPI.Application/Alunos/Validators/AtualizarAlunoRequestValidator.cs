@@ -14,7 +14,7 @@ namespace SPI.Application.Alunos.Validators
 
             When(x => !string.IsNullOrWhiteSpace(x.Cpf), () =>
             {
-                RuleFor(x => x.Cpf!).CpfValido();
+                RuleFor(x => x.Cpf!).CpfDeAluno();
             });
 
 
@@ -41,13 +41,14 @@ namespace SPI.Application.Alunos.Validators
                 RuleFor(x => x.EmailResponsavel!).EmailAddress().WithMessage("O campo Email do Responsavel deve conter um e-mail valido."));
 
             RuleFor(x => x.ValorAula)
-                .GreaterThanOrEqualTo(0).WithMessage("O Valor da aula nao pode ser negativo.");
+                .GreaterThanOrEqualTo(0).WithMessage("O Valor da aula nao pode ser negativo.")
+                .LessThanOrEqualTo(99_999_999.99m).WithMessage("O Valor da aula deve ser no maximo 99999999,99.");
 
-            When(x => !string.IsNullOrWhiteSpace(x.Email), () =>
-            {
-                RuleFor(x => x.Email!)
-                    .EmailAddress().WithMessage("O campo Email deve conter um e-mail valido.");
-            });
+            // specs/086: o e-mail pode ser trocado, nunca apagado (e aluno antigo sem e-mail informa um ao ser editado).
+            RuleFor(x => x.Email!)
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty().WithMessage("O campo Email e obrigatorio.")
+                .EmailAddress().WithMessage("O campo Email deve conter um e-mail valido.");
 
             When(x => x.EhMenorDeIdade, () =>
             {

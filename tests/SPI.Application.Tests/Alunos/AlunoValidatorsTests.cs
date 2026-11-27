@@ -10,14 +10,14 @@ namespace SPI.Application.Tests.Alunos
     {
         private static CadastrarAlunoRequest Cad(Action<CadastrarAlunoRequest>? ajuste = null)
         {
-            var r = new CadastrarAlunoRequest { Nome = "Aluna", ValorAula = 80, Cep = "01001000", Rua = "Rua A", Numero = "1" };
+            var r = new CadastrarAlunoRequest { Nome = "Aluna", ValorAula = 80, Cep = "01001000", Rua = "Rua A", Numero = "1", Email = "aluno@x.com", Senha = "Senha1234" };
             ajuste?.Invoke(r);
             return r;
         }
 
         private static AtualizarAlunoRequest Atu(Action<AtualizarAlunoRequest>? ajuste = null)
         {
-            var r = new AtualizarAlunoRequest { Nome = "Aluna", ValorAula = 80 };
+            var r = new AtualizarAlunoRequest { Nome = "Aluna", ValorAula = 80, Email = "aluno@x.com" };
             ajuste?.Invoke(r);
             return r;
         }
@@ -37,11 +37,11 @@ namespace SPI.Application.Tests.Alunos
 
         [Fact]
         public void Email_valido_sem_senha_pede_a_senha() =>
-            Assert.Contains(Erros(Cad(r => r.Email = "a@x.com")), m => m.Contains("Senha"));
+            Assert.Contains(Erros(Cad(r => r.Senha = null)), m => m.Contains("Senha"));
 
         [Fact]
         public void Senha_sem_email_pede_o_email() =>
-            Assert.Contains(Erros(Cad(r => r.Senha = "Senha1234")), m => m.Contains("Email"));
+            Assert.Contains(Erros(Cad(r => r.Email = null)), m => m.Contains("Email"));
 
         [Fact]
         public void Cep_vazio_e_recusado_no_cadastro_e_na_edicao()
@@ -125,6 +125,39 @@ namespace SPI.Application.Tests.Alunos
             const string mensagem = "Email do Responsavel e obrigatorio para aluno menor de idade.";
             Assert.Contains(mensagem, Erros(Cad(r => { r.EhMenorDeIdade = true; r.EmailResponsavel = email; })));
             Assert.Contains(mensagem, Erros(Atu(r => { r.EhMenorDeIdade = true; r.EmailResponsavel = email; })));
+        }
+
+        // specs/086
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Email_e_obrigatorio_no_cadastro_e_na_edicao(string? email)
+        {
+            Assert.Contains("O campo Email e obrigatorio.", Erros(Cad(r => r.Email = email)));
+            Assert.Contains("O campo Email e obrigatorio.", Erros(Atu(r => r.Email = email)));
+        }
+
+        [Theory]
+        [InlineData("52998224725", true)]
+        [InlineData("529.982.247-25", true)]
+        [InlineData(" 529.982.247-25 ", true)]
+        [InlineData("", true)]
+        [InlineData("ab52998224725", false)]
+        [InlineData("529982247-25x", false)]
+        [InlineData("529 982 247 25", false)]
+        public void Cpf_so_em_digitos_ou_no_formato(string cpf, bool valido)
+        {
+            Assert.Equal(valido, !Erros(Cad(r => r.Cpf = cpf)).Any());
+            Assert.Equal(valido, !Erros(Atu(r => r.Cpf = cpf)).Any());
+        }
+
+        [Fact]
+        public void Valor_da_aula_tem_teto()
+        {
+            Assert.Empty(Erros(Cad(r => r.ValorAula = 99_999_999.99m)));
+            Assert.NotEmpty(Erros(Cad(r => r.ValorAula = 100_000_000m)));
+            Assert.NotEmpty(Erros(Atu(r => r.ValorAula = 100_000_000m)));
         }
 
         [Fact]

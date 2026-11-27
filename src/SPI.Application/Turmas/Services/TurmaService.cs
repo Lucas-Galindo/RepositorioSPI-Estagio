@@ -209,10 +209,12 @@ namespace SPI.Application.Turmas.Services
             var turma = await _turmaRepository.ObterPorIdAsync(turmaId, cancellationToken)
                 ?? throw new NaoEncontradoException("Turma nao encontrada.");
 
-            if (await _alunoRepository.ObterPorIdAsync(alunoId, cancellationToken) is null)
-            {
-                throw new NaoEncontradoException("Aluno nao encontrado.");
-            }
+            var aluno = await _alunoRepository.ObterPorIdAsync(alunoId, cancellationToken)
+                ?? throw new NaoEncontradoException("Aluno nao encontrado.");
+
+            // specs/086: nem turma excluida recebe aluno, nem aluno excluido entra em turma.
+            RegrasDeMatricula.GarantirTurmaAtiva(turma);
+            RegrasDeMatricula.GarantirAlunoAtivo(aluno);
 
             if (turma.AlunosTurma.Any(at => at.AlunoId == alunoId))
             {
@@ -228,7 +230,7 @@ namespace SPI.Application.Turmas.Services
 
                 if (!pacotes.Any(p => p.AlunoId == alunoId))
                 {
-                    throw new ConflitoException("Turma de pacote: o aluno entra pelo cadastro do pacote dele, nao por matricula direta.");
+                    throw new ConflitoException(RegrasDeMatricula.TurmaDePacoteSemPacote);
                 }
 
                 if (!turma.EstaEmAndamento(Hoje()))

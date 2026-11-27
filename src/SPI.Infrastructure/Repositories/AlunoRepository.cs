@@ -57,7 +57,8 @@ namespace SPI.Infrastructure.Repositories
         }
 
         public Task<bool> ExisteCpfAsync(string cpf, int? ignorarId = null, CancellationToken cancellationToken = default) =>
-            _dbContext.Alunos.AnyAsync(a => a.Cpf == cpf && (ignorarId == null || a.Id != ignorarId), cancellationToken);
+            // specs/086: recebe so digitos; tira a pontuacao do gravado para reconhecer os cadastros antigos.
+            _dbContext.Alunos.AnyAsync(a => a.Cpf != null && a.Cpf.Replace(".", "").Replace("-", "") == cpf && (ignorarId == null || a.Id != ignorarId), cancellationToken);
 
         // Cadastro pela procedure sp_cadastrar_aluno (database/04_procedures.sql), que gera o RA
         // (ano + semestre + sequencial) numa transacao propria, sem repetir mesmo com chamadas

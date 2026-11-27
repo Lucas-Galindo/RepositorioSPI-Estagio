@@ -134,29 +134,30 @@ export function AlunoForm({ aluno }: AlunoFormProps) {
     try {
       if (editando && aluno) {
         const request: AtualizarAlunoRequest = {
+          // specs/086: na edicao o texto vazio vai como vazio (apaga o campo); null significaria "mantenha".
           nome,
-          cpf: cpf || null,
-          telefoneAluno: telefoneAluno || null,
-          telefoneResponsavel: telefoneResponsavel || null,
-          email: email || null,
-          emailResponsavel: emailResponsavel || null,
+          cpf,
+          telefoneAluno,
+          telefoneResponsavel,
+          email,
+          emailResponsavel,
           valorAula: Number(valorAula) || 0,
           ehMenorDeIdade,
           cep: cep || null,
           rua: rua || null,
           numero: numero || null,
-          complemento: complemento || null,
-          bairro: bairro || null,
-          cidade: cidade || null,
-          estado: estado || null,
+          complemento,
+          bairro,
+          cidade,
+          estado,
           responsavelMesmoEndereco,
           responsavelCep: responsavelMesmoEndereco ? null : responsavelCep || null,
           responsavelRua: responsavelMesmoEndereco ? null : responsavelRua || null,
           responsavelNumero: responsavelMesmoEndereco ? null : responsavelNumero || null,
-          responsavelComplemento: responsavelMesmoEndereco ? null : responsavelComplemento || null,
-          responsavelBairro: responsavelMesmoEndereco ? null : responsavelBairro || null,
-          responsavelCidade: responsavelMesmoEndereco ? null : responsavelCidade || null,
-          responsavelEstado: responsavelMesmoEndereco ? null : responsavelEstado || null,
+          responsavelComplemento: responsavelMesmoEndereco ? null : responsavelComplemento,
+          responsavelBairro: responsavelMesmoEndereco ? null : responsavelBairro,
+          responsavelCidade: responsavelMesmoEndereco ? null : responsavelCidade,
+          responsavelEstado: responsavelMesmoEndereco ? null : responsavelEstado,
         };
         const atualizado = await atualizarAluno(aluno.id, request, sessao.accessToken);
         mostrarToast("Aluno atualizado com sucesso.");
@@ -244,16 +245,19 @@ export function AlunoForm({ aluno }: AlunoFormProps) {
               <input value={telefoneAluno} onChange={(e) => setTelefoneAluno(e.target.value)} />
             </div>
             <div className="field">
-              <label>E-mail do aluno (login próprio)</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label>
+                E-mail do aluno (login próprio)<span className="req">*</span>
+              </label>
+              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
           </div>
           {!editando && (
             <div className="field-grid two" style={{ marginTop: 15 }}>
               <div className="field">
-                <label>Senha do aluno</label>
-                <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres, alfanumérica" />
-                <span className="hint">Só é usada se um e-mail de login for informado.</span>
+                <label>
+                  Senha do aluno<span className="req">*</span>
+                </label>
+                <input required type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Mínimo 8 caracteres, alfanumérica" />
               </div>
               <div className="field">
                 <label>Turma (opcional)</label>

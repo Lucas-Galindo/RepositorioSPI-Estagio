@@ -14,7 +14,7 @@ namespace SPI.Application.Alunos.Validators
 
             When(x => !string.IsNullOrWhiteSpace(x.Cpf), () =>
             {
-                RuleFor(x => x.Cpf!).CpfValido();
+                RuleFor(x => x.Cpf!).CpfDeAluno();
             });
 
 
@@ -41,7 +41,8 @@ namespace SPI.Application.Alunos.Validators
                 RuleFor(x => x.EmailResponsavel!).EmailAddress().WithMessage("O campo Email do Responsavel deve conter um e-mail valido."));
 
             RuleFor(x => x.ValorAula)
-                .GreaterThanOrEqualTo(0).WithMessage("O Valor da aula nao pode ser negativo.");
+                .GreaterThanOrEqualTo(0).WithMessage("O Valor da aula nao pode ser negativo.")
+                .LessThanOrEqualTo(99_999_999.99m).WithMessage("O Valor da aula deve ser no maximo 99999999,99.");
 
             RuleFor(x => x.Cep)
                 .NotEmpty().WithMessage("O campo CEP e obrigatorio.")
@@ -54,15 +55,13 @@ namespace SPI.Application.Alunos.Validators
             RuleFor(x => x.Numero)
                 .NotEmpty().WithMessage("O campo Numero e obrigatorio.");
 
-            When(x => !string.IsNullOrWhiteSpace(x.Email) || !string.IsNullOrWhiteSpace(x.Senha), () =>
-            {
-                RuleFor(x => x.Email!)
-                    .Cascade(CascadeMode.Stop)
-                    .NotEmpty().WithMessage("O campo Email e obrigatorio quando a Senha e informada.")
-                    .EmailAddress().WithMessage("O campo Email deve conter um e-mail valido.");
+            // specs/086: todo aluno novo tem acesso proprio (e-mail de login e senha).
+            RuleFor(x => x.Email!)
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty().WithMessage("O campo Email e obrigatorio.")
+                .EmailAddress().WithMessage("O campo Email deve conter um e-mail valido.");
 
-                RuleFor(x => x.Senha!).Cascade(CascadeMode.Stop).SenhaForte();
-            });
+            RuleFor(x => x.Senha!).Cascade(CascadeMode.Stop).SenhaForte();
 
             // Estoria 2, fluxo alternativo: aluno menor de idade exige
             // Telefone e Email do Responsavel (schema nao tem data de
