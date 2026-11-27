@@ -36,17 +36,22 @@ export function AlunoForm({ aluno }: AlunoFormProps) {
   // request) -- ao editar, inferimos o estado a partir da presenca de dados de
   // responsavel ja salvos, senao a secao de endereco do responsavel sumiria
   // toda vez que o formulario fosse reaberto para um aluno menor ja cadastrado.
+  // specs/091: com "mesmo endereco", os campos de endereco do responsavel sao so o espelho do endereco do aluno que o
+  // servidor devolve; contar com eles fazia todo adulto com endereco abrir como menor.
   const [ehMenorDeIdade, setEhMenorDeIdade] = useState(
     () =>
       Boolean(aluno?.telefoneResponsavel) ||
       Boolean(aluno?.emailResponsavel) ||
-      Boolean(aluno?.responsavelCep) ||
-      Boolean(aluno?.responsavelRua) ||
-      Boolean(aluno?.responsavelNumero) ||
-      Boolean(aluno?.responsavelComplemento) ||
-      Boolean(aluno?.responsavelBairro) ||
-      Boolean(aluno?.responsavelCidade) ||
-      Boolean(aluno?.responsavelEstado)
+      (aluno?.responsavelMesmoEndereco === false &&
+        [
+          aluno.responsavelCep,
+          aluno.responsavelRua,
+          aluno.responsavelNumero,
+          aluno.responsavelComplemento,
+          aluno.responsavelBairro,
+          aluno.responsavelCidade,
+          aluno.responsavelEstado,
+        ].some(Boolean))
   );
   const [telefoneResponsavel, setTelefoneResponsavel] = useState(aluno?.telefoneResponsavel ?? "");
   const [emailResponsavel, setEmailResponsavel] = useState(aluno?.emailResponsavel ?? "");
