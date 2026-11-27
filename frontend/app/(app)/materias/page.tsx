@@ -18,12 +18,14 @@ export default function MateriasPage() {
   const [materias, setMaterias] = useState<Materia[] | null>(null);
   const [erro, setErro] = useState("");
   const [nome, setNome] = useState("");
+  // specs/090: o servidor filtra (parametro `ativo`); aqui so o estado do seletor.
+  const [status, setStatus] = useState<"" | "Ativo" | "Inativo">("");
 
   useEffect(() => {
     if (!sessao) return;
     // So a resposta da ultima busca vale; um erro passado some quando uma nova consulta der certo.
     let atual = true;
-    listarMaterias(sessao.accessToken, { nome: nome || undefined })
+    listarMaterias(sessao.accessToken, { nome: nome || undefined, ativo: status === "" ? undefined : status === "Ativo" })
       .then((r) => {
         if (!atual) return;
         setErro("");
@@ -35,14 +37,32 @@ export default function MateriasPage() {
     return () => {
       atual = false;
     };
-  }, [sessao, nome]);
+  }, [sessao, nome, status]);
 
   const total = materias?.length ?? 0;
+  const semFiltros = !nome && !status;
 
   return (
     <>
       <div className="filter-bar">
+        <select className="filter-select" value={status} onChange={(e) => setStatus(e.target.value as "" | "Ativo" | "Inativo")}>
+          <option value="">Status — todos</option>
+          <option value="Ativo">Ativo</option>
+          <option value="Inativo">Inativo</option>
+        </select>
         <input className="filter-input" placeholder="Buscar por nome..." value={nome} onChange={(e) => setNome(e.target.value)} />
+        {!semFiltros && (
+          <button
+            type="button"
+            className="filter-clear"
+            onClick={() => {
+              setNome("");
+              setStatus("");
+            }}
+          >
+            <Icon name="x" size={12} /> Limpar filtros
+          </button>
+        )}
       </div>
 
       <div className="row-gap">
@@ -59,7 +79,10 @@ export default function MateriasPage() {
           {materias === null ? (
             <p className="count-text" style={{ padding: 24 }}>Carregando...</p>
           ) : total === 0 ? (
-            <EmptyState title="Nenhuma matéria encontrada" desc="Cadastre a primeira matéria para começar." />
+            <EmptyState
+              title="Nenhuma matéria encontrada"
+              desc={semFiltros ? "Cadastre a primeira matéria para começar." : "Nenhuma matéria corresponde aos filtros escolhidos."}
+            />
           ) : (
             <table>
               <thead>
