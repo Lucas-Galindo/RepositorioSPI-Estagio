@@ -1,3 +1,5 @@
+import { obterTokens, renovarAcesso } from "./sessaoAtiva";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
@@ -48,19 +50,44 @@ async function extrairErro(response: Response): Promise<ApiError> {
   }
 }
 
+/**
+ * Unico ponto que fala com a API (specs/087): com token, usa o vigente da sessao e, se a API responder 401 (token
+ * vencido), renova uma vez e repete o pedido.
+ */
+async function requisitar(path: string, init: RequestInit, accessToken?: string): Promise<Response> {
+  const comToken = (token: string): RequestInit => ({
+    ...init,
+    headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
+  });
+
+  if (!accessToken) {
+    return fetch(`${API_URL}${path}`, init);
+  }
+
+  const usado = obterTokens()?.accessToken ?? accessToken;
+  const resposta = await fetch(`${API_URL}${path}`, comToken(usado));
+  if (resposta.status !== 401) {
+    return resposta;
+  }
+
+  const novo = await renovarAcesso(usado);
+  if (!novo) {
+    throw new ApiError(401, "Sua sessão expirou. Entre novamente.");
+  }
+
+  return fetch(`${API_URL}${path}`, comToken(novo));
+}
+
 export async function apiPost<TResponse>(
   path: string,
   body: unknown,
   accessToken?: string
 ): Promise<TResponse> {
-  const response = await fetch(`${API_URL}${path}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-    },
-    body: JSON.stringify(body),
-  });
+  const response = await requisitar(
+    path,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+    accessToken
+  );
 
   if (!response.ok) {
     throw await extrairErro(response);
@@ -94,9 +121,7 @@ export async function apiGet<TResponse>(
   accessToken: string,
   params?: QueryParams
 ): Promise<TResponse> {
-  const response = await fetch(`${API_URL}${path}${montarQueryString(params)}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  const response = await requisitar(`${path}${montarQueryString(params)}`, {}, accessToken);
 
   if (!response.ok) {
     throw await extrairErro(response);
@@ -111,14 +136,11 @@ export async function apiPut<TResponse>(
   body: unknown,
   accessToken: string
 ): Promise<TResponse> {
-  const response = await fetch(`${API_URL}${path}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  });
+  const response = await requisitar(
+    path,
+    { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+    accessToken
+  );
 
   if (!response.ok) {
     throw await extrairErro(response);
@@ -130,10 +152,7 @@ export async function apiPut<TResponse>(
 
 /** PATCH sem corpo de requisicao -- para acoes pontuais como reativar um registro. */
 export async function apiPatch<TResponse>(path: string, accessToken: string): Promise<TResponse> {
-  const response = await fetch(`${API_URL}${path}`, {
-    method: "PATCH",
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  const response = await requisitar(path, { method: "PATCH" }, accessToken);
 
   if (!response.ok) {
     throw await extrairErro(response);
@@ -155,11 +174,7 @@ export async function apiPostFile<TResponse>(
   const formData = new FormData();
   formData.append("arquivo", arquivo);
 
-  const response = await fetch(`${API_URL}${path}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${accessToken}` },
-    body: formData,
-  });
+  const response = await requisitar(path, { method: "POST", body: formData }, accessToken);
 
   if (!response.ok) {
     throw await extrairErro(response);
@@ -178,9 +193,7 @@ function extrairNomeArquivo(response: Response): string {
 
 /** Baixa um anexo binario (Blob), com o nome original extraido do cabecalho da resposta. */
 export async function apiGetBlob(path: string, accessToken: string): Promise<{ blob: Blob; nomeArquivo: string }> {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  const response = await requisitar(path, {}, accessToken);
 
   if (!response.ok) {
     throw await extrairErro(response);
@@ -191,10 +204,7 @@ export async function apiGetBlob(path: string, accessToken: string): Promise<{ b
 
 /** DELETE. Sem o tipo informado devolve void; com ele, devolve o corpo da resposta quando houver (specs/067). */
 export async function apiDelete<TResponse = void>(path: string, accessToken: string): Promise<TResponse> {
-  const response = await fetch(`${API_URL}${path}`, {
-    method: "DELETE",
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  const response = await requisitar(path, { method: "DELETE" }, accessToken);
 
   if (!response.ok) {
     throw await extrairErro(response);

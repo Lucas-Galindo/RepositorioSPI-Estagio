@@ -48,6 +48,9 @@ namespace SPI.Application.Auth.Services
                 return;
             }
 
+            // specs/087: so o codigo mais recente vale.
+            await _senhaResetTokenRepository.InvalidarPendentesAsync(professor.Id, cancellationToken);
+
             var (token, tokenHash) = _tokenService.GerarTokenSeguro();
 
             await _senhaResetTokenRepository.AdicionarAsync(new SenhaResetToken
@@ -98,6 +101,8 @@ namespace SPI.Application.Auth.Services
             tokenSalvo.Usado = true;
 
             await _professorRepository.SalvarAlteracoesAsync(cancellationToken);
+
+            await _senhaResetTokenRepository.InvalidarPendentesAsync(professor.Id, cancellationToken);
 
             // Forca novo login em todos os dispositivos apos a troca de senha.
             await _refreshTokenRepository.RevogarTodosDoUsuarioAsync(professor.Id, PerfilUsuario.Professor, cancellationToken);

@@ -11,6 +11,8 @@ namespace SPI.Domain.Repositories
 
         // Usado ao trocar a senha (Estoria 1 / recuperacao): forca novo login
         // em todos os dispositivos, revogando os refresh tokens ativos.
+        // specs/087: revoga SO se ainda nao estiver revogado, num unico UPDATE. true = este pedido ganhou o token.
+        Task<bool> TentarRevogarAsync(long id, DateTime quando, CancellationToken cancellationToken = default);
         Task RevogarTodosDoUsuarioAsync(int usuarioId, PerfilUsuario perfil, CancellationToken cancellationToken = default);
 
         Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default);

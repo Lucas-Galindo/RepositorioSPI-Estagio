@@ -47,7 +47,8 @@ namespace SPI.Application.Auth.Services
                         ? await _alunoRepository.ObterPorEmailAsync(request.Login, cancellationToken)
                         : await _alunoRepository.ObterPorRaAsync(request.Login, cancellationToken);
                     ValidarCredenciais(aluno?.Ativo, aluno?.Senha, request.Senha);
-                    break;
+                    // specs/087: ainda nao existe area do aluno. So depois de conferir a senha, para nao revelar o perfil.
+                    throw new AcessoIndisponivelException();
                 case PerfilUsuario.Admin:
                     var admin = await _adminRepository.ObterPorEmailAsync(request.Login, cancellationToken);
                     ValidarCredenciais(admin?.Ativo, admin?.Senha, request.Senha);
@@ -100,7 +101,8 @@ namespace SPI.Application.Auth.Services
             var tokenHash = _tokenService.HashRefreshToken(request.RefreshToken);
             var tokenAtual = await _refreshTokenRepository.ObterPorTokenHashAsync(tokenHash, cancellationToken);
 
-            if (tokenAtual is null || !tokenAtual.EstaAtivo)
+            // specs/087: sessao de aluno criada antes nao e renovada.
+            if (tokenAtual is null || !tokenAtual.EstaAtivo || tokenAtual.Perfil == PerfilUsuario.Aluno)
             {
                 throw new RefreshTokenInvalidoException();
             }
@@ -108,10 +110,18 @@ namespace SPI.Application.Auth.Services
             var (nome, email) = await ObterDadosUsuarioAsync(tokenAtual.UsuarioId, tokenAtual.Perfil, cancellationToken)
                 ?? throw new RefreshTokenInvalidoException();
 
+            // specs/087: uso unico de verdade. Revoga ANTES de emitir, num UPDATE condicional: de varios pedidos simultaneos com
+            // o mesmo token, so um segue.
+            var agora = DateTime.UtcNow;
+            if (!await _refreshTokenRepository.TentarRevogarAsync(tokenAtual.Id, agora, cancellationToken))
+            {
+                throw new RefreshTokenInvalidoException();
+            }
+
             var response = await EmitirTokensAsync(tokenAtual.UsuarioId, tokenAtual.Perfil, nome, email, ipOrigem, userAgent, cancellationToken);
 
-            // Rotacao: o refresh token antigo e revogado e aponta para o novo, nunca reutilizavel.
-            tokenAtual.RevogadoEm = DateTime.UtcNow;
+            // Rotacao: o refresh token antigo fica revogado e aponta para o novo.
+            tokenAtual.RevogadoEm = agora;
             tokenAtual.SubstituidoPorTokenHash = _tokenService.HashRefreshToken(response.RefreshToken);
             await _refreshTokenRepository.SalvarAlteracoesAsync(cancellationToken);
 

@@ -47,6 +47,7 @@ namespace SPI.Api.Controllers
         }
 
         [HttpPost("login")]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -82,6 +83,13 @@ namespace SPI.Api.Controllers
                 _limitadorDeLogin.RegistrarSucesso(request.Login, ip);
                 _logger.LogInformation("Login bem-sucedido para {Login}, identificado como {Perfil}", request.Login, response.Perfil);
                 return Ok(response);
+            }
+            catch (AcessoIndisponivelException e)
+            {
+                // A senha estava certa: nao conta como tentativa errada (specs/084).
+                _limitadorDeLogin.RegistrarSucesso(request.Login, ObterIpOrigem());
+                _logger.LogInformation("Login de aluno recusado (acesso ainda indisponivel) para {Login}", request.Login);
+                return StatusCode(StatusCodes.Status403Forbidden, e.Message);
             }
             catch (CredenciaisInvalidasException e)
             {

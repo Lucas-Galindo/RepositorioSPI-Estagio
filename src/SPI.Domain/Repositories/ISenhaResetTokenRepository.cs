@@ -8,6 +8,8 @@ namespace SPI.Domain.Repositories
 
         Task<SenhaResetToken?> ObterPorTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default);
 
+        // specs/087: marca como usados os codigos ainda pendentes da professora (nada e apagado).
+        Task InvalidarPendentesAsync(int professorId, CancellationToken cancellationToken = default);
         Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default);
     }
 }

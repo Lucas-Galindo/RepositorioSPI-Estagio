@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
@@ -72,15 +73,21 @@ builder.Services.AddSingleton(new SPI.Application.Auth.Services.LimitadorDeLogin
 
 // Evita flood de e-mail no endpoint de recuperacao de senha: no maximo 3
 // solicitacoes a cada 15 minutos por IP (prompt mestre, Sprint 2).
+// specs/087: um contador POR endereco (antes era um so para todos, e 3 pedidos de qualquer um travavam a professora),
+// e a recusa diz quanto esperar.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddFixedWindowLimiter("esqueci-senha", limiterOptions =>
+    options.AddPolicy("esqueci-senha", contexto => RateLimitPartition.GetFixedWindowLimiter(
+        contexto.Connection.RemoteIpAddress?.ToString() ?? "?",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 3, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
+    options.OnRejected = async (contexto, cancellationToken) =>
     {
-        limiterOptions.PermitLimit = 3;
-        limiterOptions.Window = TimeSpan.FromMinutes(15);
-        limiterOptions.QueueLimit = 0;
-    });
+        var espera = contexto.Lease.TryGetMetadata(MetadataName.RetryAfter, out var restante) ? restante : TimeSpan.FromMinutes(15);
+        contexto.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(espera.TotalSeconds)).ToString();
+        await contexto.HttpContext.Response.WriteAsync(
+            $"Muitos pedidos. Aguarde {(int)Math.Ceiling(espera.TotalMinutes)} minuto(s) e tente novamente.", cancellationToken);
+    };
 });
 
 builder.Services.AddEndpointsApiExplorer();

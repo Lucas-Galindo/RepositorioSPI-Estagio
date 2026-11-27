@@ -20,6 +20,11 @@ namespace SPI.Infrastructure.Repositories
         public Task<SenhaResetToken?> ObterPorTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default) =>
             _dbContext.SenhaResetTokens.FirstOrDefaultAsync(t => t.TokenHash == tokenHash, cancellationToken);
 
+        public Task InvalidarPendentesAsync(int professorId, CancellationToken cancellationToken = default) =>
+            _dbContext.SenhaResetTokens
+                .Where(t => t.ProfessorId == professorId && !t.Usado)
+                .ExecuteUpdateAsync(s => s.SetProperty(t => t.Usado, true), cancellationToken);
+
         public Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default) =>
             _dbContext.SaveChangesAsync(cancellationToken);
     }

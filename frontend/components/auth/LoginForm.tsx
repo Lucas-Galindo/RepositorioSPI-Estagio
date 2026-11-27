@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/contexts/AuthContext";
+import { CHAVE_SESSAO_EXPIRADA, useAuth } from "@/contexts/AuthContext";
 import { login } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 
@@ -14,7 +14,13 @@ export function LoginForm() {
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [manterConectada, setManterConectada] = useState(false);
-  const [erro, setErro] = useState("");
+  // specs/087: quem foi trazido para ca porque a sessao expirou ve o motivo. O formulario so e montado no navegador.
+  const [erro, setErro] = useState(() =>
+    typeof window !== "undefined" && sessionStorage.getItem(CHAVE_SESSAO_EXPIRADA) ? "Sua sessão expirou. Entre novamente." : ""
+  );
+  useEffect(() => {
+    sessionStorage.removeItem(CHAVE_SESSAO_EXPIRADA);
+  }, []);
   const [carregando, setCarregando] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

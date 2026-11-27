@@ -20,6 +20,7 @@ namespace SPI.Application.Professores.Services
         private readonly ITokenService _tokenService;
         private readonly IEmailSender _emailSender;
         private readonly IEmailLoginUnico? _emailLogin;
+        private readonly ISenhaResetTokenRepository? _senhaResetTokens;
 
         public ProfessorService(
             IProfessorRepository professorRepository,
@@ -29,8 +30,10 @@ namespace SPI.Application.Professores.Services
             IAdminRepository adminRepository,
             ITokenService tokenService,
             IEmailSender emailSender,
-            IEmailLoginUnico? emailLogin = null)
+            IEmailLoginUnico? emailLogin = null,
+            ISenhaResetTokenRepository? senhaResetTokens = null)
         {
+            _senhaResetTokens = senhaResetTokens;
             _emailLogin = emailLogin;
             _professorRepository = professorRepository;
             _refreshTokenRepository = refreshTokenRepository;
@@ -121,6 +124,12 @@ namespace SPI.Application.Professores.Services
 
             professor.Senha = _passwordHasher.Hash(request.NovaSenha);
             await _professorRepository.SalvarAlteracoesAsync(cancellationToken);
+
+            // specs/087: codigo de recuperacao pedido antes da troca nao vale mais.
+            if (_senhaResetTokens is not null)
+            {
+                await _senhaResetTokens.InvalidarPendentesAsync(professor.Id, cancellationToken);
+            }
 
             // Forca novo login em todos os dispositivos apos a troca de senha.
             await _refreshTokenRepository.RevogarTodosDoUsuarioAsync(professor.Id, PerfilUsuario.Professor, cancellationToken);

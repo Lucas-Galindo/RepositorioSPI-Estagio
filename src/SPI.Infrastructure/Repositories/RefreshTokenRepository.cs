@@ -21,6 +21,11 @@ namespace SPI.Infrastructure.Repositories
         public Task<RefreshToken?> ObterPorTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default) =>
             _dbContext.RefreshTokens.FirstOrDefaultAsync(r => r.TokenHash == tokenHash, cancellationToken);
 
+        public async Task<bool> TentarRevogarAsync(long id, DateTime quando, CancellationToken cancellationToken = default) =>
+            await _dbContext.RefreshTokens
+                .Where(r => r.Id == id && r.RevogadoEm == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevogadoEm, quando), cancellationToken) == 1;
+
         public async Task RevogarTodosDoUsuarioAsync(int usuarioId, PerfilUsuario perfil, CancellationToken cancellationToken = default)
         {
             var agora = DateTime.UtcNow;

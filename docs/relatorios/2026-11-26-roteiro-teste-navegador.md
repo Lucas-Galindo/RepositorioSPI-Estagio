@@ -78,3 +78,35 @@ O aluno que entra cai numa área que ainda não funciona para ele: é a decisão
 - Mensagens do servidor aparecem sem acentos.
 - Não há contador de caracteres nos campos; o limite aparece ao salvar.
 - Listas de Aulas e de contas ainda não foram testadas com período invertido.
+
+## 7. Correções do módulo de Alunos (086)
+**Atenção:** esta parte muda os itens 1.5 e 2.6: agora **todo aluno novo precisa de e-mail e senha**. O item 1.5 (dois alunos sem e-mail) deixa de valer.
+
+| # | O que fazer | O que deve acontecer | OK? |
+|---|---|---|---|
+| 7.1 | Novo aluno sem e-mail ou sem senha | o navegador não deixa salvar | |
+| 7.2 | Editar um aluno e apagar o e-mail | não salva | |
+| 7.3 | Editar e trocar o e-mail por outro livre | salva | |
+| 7.4 | Editar, apagar telefone, complemento e CPF, salvar e reabrir | os três ficam vazios | |
+| 7.5 | Cadastrar com CPF `529.982.247-25` e depois outro com `52998224725` | o segundo é recusado | |
+| 7.6 | CPF com letras | "O CPF informado e invalido." | |
+| 7.7 | Novo aluno escolhendo uma turma de pacote | recusado com a explicação; aluno não é criado | |
+| 7.8 | Excluir um aluno e tentar matriculá-lo numa turma (tela da turma), se ele aparecer na lista | recusado | |
+| 7.9 | Valor da aula `1000000000` | mensagem com o limite | |
+
+A pausa da mensalidade de aluno excluído acontece na geração mensal automática; não dá para provocar pela tela (tem teste automatizado).
+
+## 8. Sessão e recuperação de senha (087)
+**Atenção:** o aluno não entra mais. No item 5.4, ao acertar a senha o aluno vê o aviso do item 8.5 (o acerto continua zerando o limite).
+
+| # | O que fazer | O que deve acontecer | OK? |
+|---|---|---|---|
+| 8.1 | Entrar, deixar a aba aberta por 25 minutos e então abrir outra tela | abre normalmente, sem pedir login | |
+| 8.2 | Entrar, começar a preencher um cadastro, esperar 25 minutos e salvar | salva, e o que foi digitado não se perde | |
+| 8.3 | Com "Manter conectada", abrir duas abas, fechar o navegador e reabrir as duas | as duas conectadas | |
+| 8.4 | Entrar em duas abas e trocar a senha numa delas; esperar 25 minutos e usar a outra | volta ao login com "Sua sessão expirou. Entre novamente." | |
+| 8.5 | Entrar com e-mail (ou RA) e senha de um aluno | "O acesso do aluno ainda nao esta disponivel." | |
+| 8.6 | "Esqueci a senha": pedir um código, pedir outro e tentar o primeiro | o primeiro é recusado; o segundo funciona | |
+| 8.7 | Pedir o código 4 vezes seguidas | "Muitos pedidos. Aguarde 15 minuto(s) e tente novamente." | |
+
+O 8.6 troca a sua senha de verdade: guarde a nova. Reiniciar a API zera os limites.

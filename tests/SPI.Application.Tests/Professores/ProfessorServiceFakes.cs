@@ -147,6 +147,7 @@ namespace SPI.Application.Tests.Professores
 
         public Task<RefreshToken?> ObterPorTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
+        public Task<bool> TentarRevogarAsync(long id, DateTime quando, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task RevogarTodosDoUsuarioAsync(int usuarioId, PerfilUsuario perfil, CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
         public Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();
