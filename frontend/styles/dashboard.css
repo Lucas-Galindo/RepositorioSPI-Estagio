@@ -2000,6 +2000,28 @@ tbody tr.row-link:hover {
 .date-wrap .date-input {
   padding-right: 34px;
 }
+/* specs/092: aviso de data inexistente/incompleta. Sobreposto, para nao deslocar a barra de filtros. */
+.date-wrap .date-input[aria-invalid="true"] {
+  box-shadow: 0 0 0 1.5px var(--c-danger-text);
+}
+.date-erro {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  z-index: 20;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--c-surface);
+  color: var(--c-danger-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+/* No formulario abre espaco para o aviso nao cobrir o que vem abaixo. */
+.field .date-wrap:has(.date-erro) {
+  margin-bottom: 22px;
+}
 /* So tokens do tema: o icone fica escuro no fundo claro e claro no fundo escuro por construcao. */
 .date-cal-btn {
   position: absolute;

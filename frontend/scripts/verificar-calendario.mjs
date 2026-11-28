@@ -16,6 +16,8 @@ import {
   lerIso,
   lerMes,
   montarGrade,
+  problemaDaData,
+  textoDataParaIso,
   rotuloDoDia,
   tituloDoMes,
 } from "../lib/calendario.ts";
@@ -134,6 +136,22 @@ conferir("anos de 2100 terminam em 2100", anosDaPagina(2100).at(-1), ANO_MAX);
 conferir("anos depois do maximo", anosDaPagina(3000).at(-1), ANO_MAX);
 conferir("nenhum ano fora da faixa", [1900, 1911, 1912, 2000, 2099, 2100].every((a) => anosDaPagina(a).every((x) => x >= ANO_MIN && x <= ANO_MAX)), true);
 conferir("paginas vizinhas nao se repetem", anosDaPagina(1911).includes(1912), false);
+
+// specs/092: texto digitado no campo de data
+conferir("data valida", textoDataParaIso("10/05/2026"), "2026-05-10");
+conferir("29/02 em bissexto", textoDataParaIso("29/02/2024"), "2024-02-29");
+conferir("29/02 em ano comum", textoDataParaIso("29/02/2026"), null);
+conferir("31/02 nao existe", textoDataParaIso("31/02/2026"), null);
+conferir("31/04 nao existe", textoDataParaIso("31/04/2026"), null);
+conferir("99/99", textoDataParaIso("99/99/2026"), null);
+conferir("mes 13", textoDataParaIso("10/13/2026"), null);
+conferir("dia 00", textoDataParaIso("00/05/2026"), null);
+conferir("ano fora da faixa", textoDataParaIso("10/05/1800"), null);
+conferir("problema: vazio", problemaDaData(""), null);
+conferir("problema: valida", problemaDaData("10/05/2026"), null);
+conferir("problema: um digito", problemaDaData("1"), "incompleta");
+conferir("problema: sem o ano todo", problemaDaData("10/05/20"), "incompleta");
+conferir("problema: inexistente", problemaDaData("31/02/2026"), "inexistente");
 
 if (falhas.length > 0) {
   console.error(`${falhas.length} de ${total} verificações falharam:`);

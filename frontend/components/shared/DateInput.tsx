@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Calendario } from "@/components/shared/Calendario";
 import { Icon } from "@/components/shared/Icon";
+import { problemaDaData, textoDataParaIso } from "@/lib/calendario";
 
 /**
  * Parsing manual de string (nunca `new Date()`), mesma tecnica de `lib/format.ts`:
@@ -26,17 +27,11 @@ function mascarar(digitos: string): string {
   return texto;
 }
 
-function textoParaIso(texto: string): string | null {
-  const digitos = texto.replace(/\D/g, "");
-  if (digitos.length !== 8) return null;
-  const d = digitos.slice(0, 2);
-  const m = digitos.slice(2, 4);
-  const y = digitos.slice(4, 8);
-  const dia = Number(d);
-  const mes = Number(m);
-  if (dia < 1 || dia > 31 || mes < 1 || mes > 12) return null;
-  return `${y}-${m}-${d}`;
-}
+// specs/092
+const AVISOS = {
+  incompleta: "Data incompleta. Use dd/mm/aaaa.",
+  inexistente: "Essa data não existe.",
+} as const;
 
 interface DateInputProps {
   value: string;
@@ -72,6 +67,10 @@ export function DateInput({ value, onChange, required, id, className, title, dis
   const [texto, setTexto] = useState(() => isoParaTexto(value));
   const [ultimoValue, setUltimoValue] = useState(value);
 
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [focado, setFocado] = useState(false);
+  const idAviso = useId();
+
   // Ajusta o texto exibido quando o valor muda por fora (ex: reset de formulario),
   // sem useEffect — segue o padrao recomendado pelo React para "adjusting state
   // when a prop changes" (evita o set-state-in-effect / cascading renders).
@@ -88,8 +87,23 @@ export function DateInput({ value, onChange, required, id, className, title, dis
       onChange("");
       return;
     }
-    const iso = textoParaIso(mascarado);
+    const iso = textoDataParaIso(mascarado);
     if (iso) onChange(iso);
+  }
+
+  // specs/092: data que nao existe (ou pela metade) nunca e emitida; antes sumia em silencio ou virava erro do servidor.
+  // A validacao nativa do navegador impede o envio do formulario, sem mudar nenhum formulario.
+  const problema = disabled ? null : problemaDaData(texto);
+  const aviso = problema ? AVISOS[problema] : null;
+  const mostrarAviso = aviso !== null && !(problema === "incompleta" && focado);
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(aviso ?? "");
+  }, [aviso]);
+
+  // Pelo calendario o texto e sincronizado mesmo quando o valor escolhido e o que ja valia.
+  function escolher(iso: string) {
+    setTexto(isoParaTexto(iso));
+    onChange(iso);
   }
 
   function fechar() {
@@ -103,12 +117,17 @@ export function DateInput({ value, onChange, required, id, className, title, dis
   return (
     <span ref={setEnvolucro} className="date-wrap" style={style}>
       <input
+        ref={inputRef}
         type="text"
         inputMode="numeric"
         autoComplete="off"
         placeholder="dd/mm/aaaa"
         value={texto}
         onChange={handleChange}
+        onFocus={() => setFocado(true)}
+        onBlur={() => setFocado(false)}
+        aria-invalid={mostrarAviso || undefined}
+        aria-describedby={mostrarAviso ? idAviso : undefined}
         required={required}
         disabled={disabled}
         id={id}
@@ -130,14 +149,19 @@ export function DateInput({ value, onChange, required, id, className, title, dis
       >
         <Icon name="cal" size={14} />
       </button>
+      {mostrarAviso && (
+        <span id={idAviso} className="date-erro" role="alert">
+          {aviso}
+        </span>
+      )}
       {calendarioAberto && (
         <Calendario
           modo="dia"
-          valor={textoParaIso(texto) ?? ""}
+          valor={textoDataParaIso(texto) ?? ""}
           min={min}
           ancora={envolucro}
-          aoEscolher={onChange}
-          aoLimpar={() => onChange("")}
+          aoEscolher={escolher}
+          aoLimpar={() => escolher("")}
           aoFechar={fechar}
         />
       )}

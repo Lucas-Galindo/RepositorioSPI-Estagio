@@ -78,6 +78,24 @@ export function lerIso(iso: string): PartesDeData | null {
   return { ano, mes, dia };
 }
 
+// specs/092: o texto digitado no campo de data (dd/mm/aaaa).
+
+/** Texto completo de uma data que existe -> `yyyy-MM-dd`; qualquer outra coisa -> `null`. */
+export function textoDataParaIso(texto: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  return lerIso(iso) ? iso : null;
+}
+
+/** O que ha de errado com o texto: nada (vazio ou data valida), data pela metade ou data que nao existe. */
+export function problemaDaData(texto: string): "incompleta" | "inexistente" | null {
+  const digitos = texto.replace(/\D/g, "").length;
+  if (digitos === 0) return null;
+  if (digitos < 8) return "incompleta";
+  return textoDataParaIso(texto) ? null : "inexistente";
+}
+
 /** `yyyy-MM` valido ou `null`. */
 export function lerMes(aaaaMm: string): { ano: number; mes: number } | null {
   const m = /^(\d{4})-(\d{2})$/.exec(aaaaMm);
