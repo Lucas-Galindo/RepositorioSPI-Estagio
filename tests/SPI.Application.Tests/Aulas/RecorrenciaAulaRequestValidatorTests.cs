@@ -135,6 +135,83 @@ namespace SPI.Application.Tests.Aulas
             _validator.TestValidate(r).ShouldHaveValidationErrorFor(x => x.AlunoId);
         }
 
+        // specs/093: campo em branco chega como nulo e e recusado em portugues, antes de qualquer calculo.
+        private const string LinhaIncompleta = "Preencha o dia da semana, o horario de inicio e o horario de fim de cada linha.";
+
+        [Fact]
+        public void Sem_data_inicial_e_recusado()
+        {
+            var r = Valido(); r.DataInicial = null;
+
+            _validator.TestValidate(r).ShouldHaveValidationErrorFor(x => x.DataInicial)
+                .WithErrorMessage("Informe a data do campo \"A partir de\".");
+        }
+
+        [Theory]
+        [InlineData(null, 14, 15)]
+        [InlineData(2, null, 15)]
+        [InlineData(2, 14, null)]
+        [InlineData(null, null, null)]
+        public void Linha_incompleta_e_recusada_com_uma_mensagem(int? dia, int? inicio, int? fim)
+        {
+            var r = Valido();
+            r.Horarios[0] = new HorarioSerieRequest
+            {
+                DiaSemana = dia,
+                HoraInicio = inicio is null ? null : new TimeOnly(inicio.Value, 0),
+                HoraFim = fim is null ? null : new TimeOnly(fim.Value, 0),
+            };
+
+            var erro = Assert.Single(_validator.TestValidate(r).Errors);
+
+            Assert.Equal(LinhaIncompleta, erro.ErrorMessage);
+        }
+
+        [Fact]
+        public void Varias_linhas_incompletas_geram_uma_mensagem_so()
+        {
+            var r = Valido(); r.Horarios.Add(new HorarioSerieRequest()); r.Horarios.Add(new HorarioSerieRequest());
+
+            var erro = Assert.Single(_validator.TestValidate(r).Errors);
+
+            Assert.Equal(LinhaIncompleta, erro.ErrorMessage);
+        }
+
+        [Fact]
+        public void Domingo_escolhido_e_aceito()
+        {
+            var r = Valido(); r.Horarios[0] = Horario(0);
+
+            _validator.TestValidate(r).ShouldNotHaveAnyValidationErrors();
+        }
+
+        [Fact]
+        public void Data_final_sem_data_inicial_so_pede_a_inicial()
+        {
+            var r = Valido(); r.DataInicial = null; r.QuantidadeAulas = null; r.DataFinal = new DateOnly(2026, 12, 31);
+
+            var erro = Assert.Single(_validator.TestValidate(r).Errors);
+
+            Assert.Equal("DataInicial", erro.PropertyName);
+        }
+
+        [Fact]
+        public void Tudo_em_branco_diz_tudo_o_que_falta_sem_nome_interno()
+        {
+            var r = new RecorrenciaAulaRequest { Horarios = { new HorarioSerieRequest() } };
+
+            var mensagens = _validator.TestValidate(r).Errors.Select(e => e.ErrorMessage).ToList();
+
+            Assert.Equal(new[]
+            {
+                "Escolha a materia.",
+                "Escolha o aluno (ou uma turma).",
+                "Informe a data do campo \"A partir de\".",
+                LinhaIncompleta,
+                "Informe o numero de aulas ou a data final (apenas um dos dois).",
+            }, mensagens);
+        }
+
         [Fact]
         public void Materia_e_obrigatoria()
         {

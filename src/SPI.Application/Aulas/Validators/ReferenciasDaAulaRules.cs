@@ -11,12 +11,12 @@ namespace SPI.Application.Aulas.Validators
         public static void ExigirMateriaETurmaOuAluno<T>(this AbstractValidator<T> validator) where T : IReferenciasDaAula
         {
             validator.RuleFor(x => x.MateriaId)
-                .GreaterThan(0).WithMessage("O campo MateriaId e obrigatorio.");
+                .GreaterThan(0).WithMessage("Escolha a materia.");
 
             validator.When(x => x.TurmaId is null, () =>
             {
                 validator.RuleFor(x => x.AlunoId)
-                    .NotNull().WithMessage("AlunoId e obrigatorio quando a aula nao esta vinculada a uma Turma.");
+                    .NotNull().WithMessage("Escolha o aluno (ou uma turma).");
             }).Otherwise(() =>
             {
                 validator.RuleFor(x => x.AlunoId)

@@ -3,10 +3,11 @@ namespace SPI.Application.Aulas.Dtos
     // specs/077: um dia da semana da serie com o seu proprio horario.
     public record HorarioSerieRequest
     {
+        // specs/093: nulo = nao preenchido; o validador recusa em portugues (antes a leitura do corpo falhava em ingles).
         /// <summary>0 = domingo ... 6 = sabado (System.DayOfWeek).</summary>
-        public int DiaSemana { get; set; }
-        public TimeOnly HoraInicio { get; set; }
-        public TimeOnly HoraFim { get; set; }
+        public int? DiaSemana { get; set; }
+        public TimeOnly? HoraInicio { get; set; }
+        public TimeOnly? HoraFim { get; set; }
     }
 
     // specs/077: pedido de uma serie semanal de aulas (previa e criacao usam o mesmo corpo).
@@ -22,7 +23,7 @@ namespace SPI.Application.Aulas.Dtos
         public int? AlunoId { get; set; }
 
         /// <summary>A serie comeca na primeira data, a partir desta, que cai num dos dias escolhidos.</summary>
-        public DateOnly DataInicial { get; set; }
+        public DateOnly? DataInicial { get; set; }
 
         public List<HorarioSerieRequest> Horarios { get; set; } = new();
 

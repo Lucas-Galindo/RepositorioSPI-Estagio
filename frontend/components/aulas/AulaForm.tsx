@@ -90,20 +90,21 @@ export function AulaForm({ aula, dataPadrao, onSalvo, onCancelar }: AulaFormProp
     descricao: descricao || null,
     materiaId: Number(materiaId),
     turmaId: turmaId ? Number(turmaId) : null,
-    alunoId: turmaId ? null : Number(alunoId),
+    alunoId: turmaId || !alunoId ? null : Number(alunoId),
   });
 
   // Monta o pedido da serie com o que foi digitado; o servidor calcula as datas.
+  // specs/093: campo em branco vai como null, sem inventar valor (dia vazio virava domingo).
   const montarSerie = (): SerieAulasRequest => ({
     ...camposDaAula(),
-    dataInicial: recorrencia.dataInicial,
+    dataInicial: recorrencia.dataInicial || null,
     horarios: recorrencia.linhas.map((l) => ({
-      diaSemana: Number(l.diaSemana),
-      horaInicio: `${l.horaInicio}:00`,
-      horaFim: `${l.horaFim}:00`,
+      diaSemana: l.diaSemana === "" ? null : Number(l.diaSemana),
+      horaInicio: l.horaInicio ? `${l.horaInicio}:00` : null,
+      horaFim: l.horaFim ? `${l.horaFim}:00` : null,
     })),
-    quantidadeAulas: recorrencia.termino === "quantidade" ? Number(recorrencia.quantidade) : null,
-    dataFinal: recorrencia.termino === "dataFinal" ? recorrencia.dataFinal : null,
+    quantidadeAulas: recorrencia.termino === "quantidade" && recorrencia.quantidade ? Number(recorrencia.quantidade) : null,
+    dataFinal: recorrencia.termino === "dataFinal" ? recorrencia.dataFinal || null : null,
   });
 
   // Qualquer mudanca na serie invalida a previa mostrada (e ignora a resposta de um pedido ainda em andamento).
@@ -137,7 +138,7 @@ export function AulaForm({ aula, dataPadrao, onSalvo, onCancelar }: AulaFormProp
       if (pedido === pedidoPrevia.current) setPrevia(resposta);
     } catch (excecao) {
       if (pedido === pedidoPrevia.current) {
-        setErroPrevia(excecao instanceof ApiError ? (excecao.details ?? [excecao.message])[0] : "Não foi possível calcular a prévia.");
+        setErroPrevia(excecao instanceof ApiError ? (excecao.details ?? [excecao.message]).join(" ") : "Não foi possível calcular a prévia.");
       }
     } finally {
       if (pedido === pedidoPrevia.current) setCarregandoPrevia(false);

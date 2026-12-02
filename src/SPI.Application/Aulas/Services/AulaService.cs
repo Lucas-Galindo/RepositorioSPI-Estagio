@@ -179,14 +179,15 @@ namespace SPI.Application.Aulas.Services
         private async Task<List<(OcorrenciaSerie Ocorrencia, bool Conflito)>> AvaliarSerieAsync(
             int professorId, RecorrenciaAulaRequest request, CancellationToken cancellationToken)
         {
-            if (request.DataInicial < DateOnly.FromDateTime(_relogio.AgoraLocal()))
+            var dataInicial = request.DataInicial!.Value; // o validador ja exigiu (specs/093)
+            if (dataInicial < DateOnly.FromDateTime(_relogio.AgoraLocal()))
             {
                 throw new ConflitoException("A serie so pode comecar de hoje em diante.");
             }
 
             await ValidarReferenciasAsync(request.MateriaId, request.TurmaId, request.AlunoId, cancellationToken);
 
-            var gerado = GeradorSerieAulas.Gerar(request.DataInicial, request.Horarios, request.QuantidadeAulas, request.DataFinal);
+            var gerado = GeradorSerieAulas.Gerar(dataInicial, request.Horarios, request.QuantidadeAulas, request.DataFinal);
             if (gerado.Excedeu)
             {
                 throw new ConflitoException($"A serie teria mais de {GeradorSerieAulas.LimitePadrao} aulas (maximo {GeradorSerieAulas.LimitePadrao}). Reduza o termino.");

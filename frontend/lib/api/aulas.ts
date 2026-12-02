@@ -83,9 +83,9 @@ export function cadastrarAula(request: AulaRequest, accessToken: string): Promis
 
 /** Espelha SPI.Application.Aulas.Dtos.HorarioSerieRequest. diaSemana: 0 = domingo ... 6 = sabado. */
 export interface HorarioSerie {
-  diaSemana: number;
-  horaInicio: string;
-  horaFim: string;
+  diaSemana: number | null;
+  horaInicio: string | null;
+  horaFim: string | null;
 }
 
 /** Espelha SPI.Application.Aulas.Dtos.RecorrenciaAulaRequest. Informe quantidadeAulas OU dataFinal (nunca os dois). */
@@ -94,7 +94,8 @@ export interface SerieAulasRequest {
   materiaId: number;
   turmaId?: number | null;
   alunoId?: number | null;
-  dataInicial: string;
+  /** null = campo em branco; o servidor diz o que falta (specs/093). */
+  dataInicial: string | null;
   horarios: HorarioSerie[];
   quantidadeAulas?: number | null;
   dataFinal?: string | null;

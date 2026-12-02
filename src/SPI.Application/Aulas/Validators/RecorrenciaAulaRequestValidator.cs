@@ -12,21 +12,30 @@ namespace SPI.Application.Aulas.Validators
         {
             this.ExigirMateriaETurmaOuAluno();
 
+            // specs/093: o que ficou em branco chega nulo.
+            RuleFor(x => x.DataInicial)
+                .NotNull().WithMessage("Informe a data do campo \"A partir de\".");
+
             RuleFor(x => x.Horarios)
                 .NotEmpty().WithMessage("Informe ao menos um dia da semana com horario.");
+
+            RuleFor(x => x.Horarios)
+                .Must(TodasCompletas).WithMessage("Preencha o dia da semana, o horario de inicio e o horario de fim de cada linha.")
+                .When(x => x.Horarios is { Count: > 0 });
 
             RuleForEach(x => x.Horarios).ChildRules(horario =>
             {
                 horario.RuleFor(h => h.DiaSemana)
                     .InclusiveBetween(0, 6).WithMessage("O dia da semana deve ser de 0 (domingo) a 6 (sabado).");
                 horario.RuleFor(h => h.HoraFim)
-                    .GreaterThan(h => h.HoraInicio).WithMessage("A Hora de Fim deve ser posterior a Hora de Inicio.");
+                    .GreaterThan(h => h.HoraInicio).WithMessage("A Hora de Fim deve ser posterior a Hora de Inicio.")
+                    .When(h => h.HoraInicio.HasValue && h.HoraFim.HasValue);
             });
 
             // Dois horarios no mesmo dia da semana nao podem se sobrepor (a serie criaria aulas em conflito entre si).
             RuleFor(x => x.Horarios)
                 .Must(SemSobreposicao).WithMessage("Dois horarios no mesmo dia da semana nao podem se sobrepor.")
-                .When(x => x.Horarios is { Count: > 0 });
+                .When(x => x.Horarios is { Count: > 0 } && TodasCompletas(x.Horarios));
 
             // Exatamente um termino: numero de aulas OU data final.
             RuleFor(x => x)
@@ -40,12 +49,15 @@ namespace SPI.Application.Aulas.Validators
                     .WithMessage($"O numero de aulas deve ser de 1 a {GeradorSerieAulas.LimitePadrao}.");
             });
 
-            When(x => x.DataFinal.HasValue, () =>
+            When(x => x.DataFinal.HasValue && x.DataInicial.HasValue, () =>
             {
                 RuleFor(x => x.DataFinal!.Value)
-                    .GreaterThanOrEqualTo(x => x.DataInicial).WithMessage("A data final nao pode ser anterior a data inicial.");
+                    .GreaterThanOrEqualTo(x => x.DataInicial!.Value).WithMessage("A data final nao pode ser anterior a data inicial.");
             });
         }
+
+        private static bool TodasCompletas(List<HorarioSerieRequest> horarios) =>
+            horarios.All(h => h.DiaSemana.HasValue && h.HoraInicio.HasValue && h.HoraFim.HasValue);
 
         private static bool SemSobreposicao(List<HorarioSerieRequest> horarios) =>
             horarios

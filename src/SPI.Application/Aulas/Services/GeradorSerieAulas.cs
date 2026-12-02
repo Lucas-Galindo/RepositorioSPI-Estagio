@@ -15,6 +15,7 @@ namespace SPI.Application.Aulas.Services
     {
         public const int LimitePadrao = 60;
 
+        // Os horarios chegam aqui ja conferidos pelo validador (dia e horas preenchidos - specs/093).
         public static ResultadoGeracao Gerar(
             DateOnly dataInicial,
             IReadOnlyList<HorarioSerieRequest> horarios,
@@ -23,7 +24,7 @@ namespace SPI.Application.Aulas.Services
         {
             var ocorrencias = new List<OcorrenciaSerie>();
             var porDia = horarios
-                .GroupBy(h => h.DiaSemana)
+                .GroupBy(h => h.DiaSemana!.Value)
                 .ToDictionary(g => g.Key, g => g.OrderBy(h => h.HoraInicio).ToList());
 
             if (porDia.Count == 0)
@@ -48,7 +49,7 @@ namespace SPI.Application.Aulas.Services
                         return new ResultadoGeracao(ocorrencias, false);
                     }
 
-                    ocorrencias.Add(new OcorrenciaSerie(data, data.DayOfWeek, horario.HoraInicio, horario.HoraFim));
+                    ocorrencias.Add(new OcorrenciaSerie(data, data.DayOfWeek, horario.HoraInicio!.Value, horario.HoraFim!.Value));
 
                     // Passou do limite: para na hora, sem varrer um periodo enorme.
                     if (ocorrencias.Count > LimitePadrao)
