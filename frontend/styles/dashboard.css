@@ -1575,6 +1575,27 @@ tbody tr.row-link:hover {
   line-height: 1.45;
   color: var(--c-text-muted);
 }
+/* specs/094: faixa de erro das telas internas (antes so existia para o login). Mesmos valores de .spi-login;
+   avisos com cor propria definem background/color no elemento. */
+.app .err-banner.show {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--c-danger-tint);
+  color: var(--c-danger-text);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.app .err-banner.show svg {
+  flex-shrink: 0;
+}
+.app .err-banner.show span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 /* specs/077: repetir a aula toda semana (so tokens de tema; sem cor fixa). */
 .recorrencia-opcao {
   display: inline-flex;
