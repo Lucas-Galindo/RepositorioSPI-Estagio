@@ -128,7 +128,8 @@ export default function AulasPage() {
       </div>
 
       <div className="row-gap">
-        <span className="count-text">{total} aula(s) encontrada(s)</span>
+        {/* specs/095: com erro, a contagem do filtro anterior nao aparece. */}
+        <span className="count-text">{erro ? "" : `${total} aula(s) encontrada(s)`}</span>
         <Link href="/aulas/nova" className="btn btn-primary">
           <Icon name="plus" size={13} /> Nova aula
         </Link>

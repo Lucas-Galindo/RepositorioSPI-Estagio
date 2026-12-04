@@ -1,3 +1,4 @@
+using SPI.Api.Filters;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -37,6 +38,8 @@ namespace SPI.Api.Controllers
         }
 
         [HttpGet]
+        [PeriodoValido("dataInicio", "dataFim")]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         /// <summary>

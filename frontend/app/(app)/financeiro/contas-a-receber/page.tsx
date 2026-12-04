@@ -129,25 +129,26 @@ export default function ContasAReceberPage() {
 
   return (
     <>
+      {/* specs/095: com erro, os totais e a contagem do filtro anterior nao aparecem. */}
       <div className="kpi-row kpi-row-3">
         <div className="kpi">
           <div className="label">
             <Icon name="wallet" size={12} /> Recebido
           </div>
-          <div className="value turq">{currency(totalPago)}</div>
+          <div className="value turq">{erro ? "—" : currency(totalPago)}</div>
         </div>
         <div className="kpi">
           <div className="label">
             <Icon name="warn" size={12} /> Pendente + atrasado
             <InfoTooltip text="Soma dos valores de contas a receber com status Pendente ou Atrasado, entre os registros filtrados." />
           </div>
-          <div className="value danger">{currency(totalPendente)}</div>
+          <div className="value danger">{erro ? "—" : currency(totalPendente)}</div>
         </div>
         <div className="kpi">
           <div className="label">
             <Icon name="money" size={12} /> Total de registros
           </div>
-          <div className="value">{total}</div>
+          <div className="value">{erro ? "—" : total}</div>
         </div>
       </div>
 
@@ -203,7 +204,7 @@ export default function ContasAReceberPage() {
       </div>
 
       <div className="row-gap">
-        <span className="count-text">{total} conta(s) a receber encontrada(s)</span>
+        <span className="count-text">{erro ? "" : `${total} conta(s) a receber encontrada(s)`}</span>
         <Link href="/financeiro/contas-a-receber/novo" className="btn btn-primary">
           <Icon name="plus" size={13} /> Nova conta a receber
         </Link>

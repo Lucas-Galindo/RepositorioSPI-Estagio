@@ -97,25 +97,26 @@ export default function ContasAPagarPage() {
 
   return (
     <>
+      {/* specs/095: com erro, os totais e a contagem do filtro anterior nao aparecem. */}
       <div className="kpi-row kpi-row-3">
         <div className="kpi">
           <div className="label">
             <Icon name="money" size={12} /> Pago
           </div>
-          <div className="value turq">{currency(totalPago)}</div>
+          <div className="value turq">{erro ? "—" : currency(totalPago)}</div>
         </div>
         <div className="kpi">
           <div className="label">
             <Icon name="warn" size={12} /> A pagar + atrasado
             <InfoTooltip text="Soma dos valores de contas a pagar com status Pendente ou Atrasado, entre os registros filtrados." />
           </div>
-          <div className="value danger">{currency(totalAPagar)}</div>
+          <div className="value danger">{erro ? "—" : currency(totalAPagar)}</div>
         </div>
         <div className="kpi">
           <div className="label">
             <Icon name="wallet" size={12} /> Total de registros
           </div>
-          <div className="value">{total}</div>
+          <div className="value">{erro ? "—" : total}</div>
         </div>
       </div>
 
@@ -169,7 +170,7 @@ export default function ContasAPagarPage() {
       </div>
 
       <div className="row-gap">
-        <span className="count-text">{total} conta(s) a pagar encontrada(s)</span>
+        <span className="count-text">{erro ? "" : `${total} conta(s) a pagar encontrada(s)`}</span>
         <Link href="/financeiro/contas-a-pagar/novo" className="btn btn-primary">
           <Icon name="plus" size={13} /> Nova conta a pagar
         </Link>
