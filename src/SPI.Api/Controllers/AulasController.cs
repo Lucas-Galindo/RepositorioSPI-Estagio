@@ -39,6 +39,7 @@ namespace SPI.Api.Controllers
 
         [HttpGet]
         [PeriodoValido("dataInicio", "dataFim")]
+        [HorarioValido("horaInicioDe", "horaInicioAte")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]

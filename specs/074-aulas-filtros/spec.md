@@ -82,3 +82,5 @@ Nenhuma nova. Usa a aula (data, horário de início, matéria, turma, status).
 
 - Filtro por aluno na tela de Aulas, ordenação por coluna e paginação.
 - Mudar a Agenda, a Home ou os relatórios.
+**Atualização (2026-12-03, ver [097-ticket-medio-horario-invertido](../097-ticket-medio-horario-invertido/spec.md))**: intervalo de horário com o final antes do inicial passa a ser recusado com mensagem (e o de datas, desde a [095](../095-periodo-invertido-listas/spec.md)).
+

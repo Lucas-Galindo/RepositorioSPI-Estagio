@@ -117,10 +117,11 @@ export default function DashboardAlunosPage() {
   const emTurma = alunosFiltrados.filter((a) => a.turmas.length > 0).length;
 
   const idsAlunosFiltrados = new Set(alunosFiltrados.map((a) => a.id));
-  const faturado = pagamentosNoPeriodo
-    .filter((p) => p.status === "Pago" && idsAlunosFiltrados.has(p.alunoId))
-    .reduce((s, p) => s + p.valorFinal, 0);
-  const ticketMedio = ativos ? faturado / ativos : 0;
+  // specs/097: o divisor sao os alunos que pagaram (ativos ou nao), os mesmos cujo dinheiro entra na soma.
+  const recebidos = pagamentosNoPeriodo.filter((p) => p.status === "Pago" && idsAlunosFiltrados.has(p.alunoId));
+  const faturado = recebidos.reduce((s, p) => s + p.valorFinal, 0);
+  const pagantes = new Set(recebidos.map((p) => p.alunoId)).size;
+  const ticketMedio = pagantes ? faturado / pagantes : 0;
 
   // Materia principal de cada aluno = materia com mais aulas frequentadas no periodo.
   const contagemPorAlunoMateria = new Map<number, Map<string, number>>();
@@ -236,10 +237,10 @@ export default function DashboardAlunosPage() {
         <div className="kpi">
           <div className="label">
             <Icon name="wallet" size={12} /> Ticket médio
-            <InfoTooltip text="Total faturado (pagamentos pagos) no período, dividido pela quantidade de alunos ativos." />
+            <InfoTooltip text="Total recebido (pagamentos pagos) no período, dividido pela quantidade de alunos que pagaram algo nele." />
           </div>
           <div className="value">{currency(ticketMedio)}</div>
-          <div className="delta">por aluno ativo, no período</div>
+          <div className="delta">{pagantes === 1 ? "1 aluno pagou" : `${pagantes} alunos pagaram`} no período</div>
         </div>
         <div className="kpi">
           <div className="label">
