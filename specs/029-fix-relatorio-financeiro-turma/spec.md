@@ -8,6 +8,8 @@
 
 **Input**: User description: "Corrigir RelatorioService.ObterFinanceiroAsync (agrupamento "por turma"): hoje, quando busca a turma associada a um Pagamento para agrupar o relatório financeiro, o código usa FirstOrDefault() sobre a lista genérica de turmas do Aluno, o que atribui incorretamente TODO o valor financeiro do aluno à primeira turma encontrada, ignorando as demais turmas que ele participa. Correção: usar o vínculo real já existente — cada Pagamento está associado a Aulas específicas via PagamentoAula, e cada Aula já sabe sua Turma (Aula.TurmaId). Agrupar cada Pagamento pela(s) turma(s) das aulas que ele efetivamente cobre, não pela lista genérica de turmas do aluno. Caso um Pagamento cubra aulas de turmas diferentes (se isso for possível hoje — verificar), definir e documentar a regra de tratamento antes de implementar."
 
+**Atualização (2026-12-03, ver [096-revisao-home-financeiro-relatorios](../096-revisao-home-financeiro-relatorios/spec.md))**: pagamento sem nenhuma aula vinculada passa ao grupo "Sem aula vinculada" (altera o FR-002 e o cenário 4); "Atendimento particular" fica para aulas sem turma.
+
 ## Nota de investigação prévia
 
 Foi verificado se um único Pagamento pode cobrir aulas de turmas diferentes: **sim, é possível hoje**. O registro manual de pagamento aceita uma lista livre de `AulaIds` sem nenhuma validação de que essas aulas pertençam à mesma turma (nem ao mesmo aluno). Já a geração automática de cobrança (ao registrar presença) sempre vincula um Pagamento a exatamente uma Aula, então nunca produz esse cenário sozinha — o caso de múltiplas turmas só ocorre em pagamentos lançados manualmente cobrindo mais de uma aula. A regra de tratamento para esse cenário está definida na User Story 2 abaixo.

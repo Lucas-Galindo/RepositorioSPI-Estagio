@@ -129,6 +129,8 @@ namespace SPI.Application.Tests.Aulas
 
     public class FakeAlunoRepositoryParaCadastro : IAlunoRepository
     {
+        public Task<Dictionary<int, int>> ContarPresencasValidasAsync(IReadOnlyCollection<int> alunoIds, CancellationToken cancellationToken = default) => Task.FromResult(new Dictionary<int, int>());
+
         public Dictionary<int, Aluno> Alunos { get; } = new();
 
         public Task<Aluno?> ObterPorIdAsync(int id, CancellationToken cancellationToken = default) =>

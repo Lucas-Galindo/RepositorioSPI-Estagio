@@ -114,7 +114,7 @@ namespace SPI.Application.Tests.Relatorios
         }
 
         [Fact]
-        public async Task Pagamento_Sem_Nenhuma_Aula_Vinculada_Vai_Para_Atendimento_Particular()
+        public async Task Pagamento_Sem_Nenhuma_Aula_Vinculada_Vai_Para_Sem_Aula_Vinculada()
         {
             var aluno = NovoAluno(1, "Ana");
             var pagamento = NovoPagamento(1, aluno, 50m);
@@ -126,7 +126,37 @@ namespace SPI.Application.Tests.Relatorios
             var resposta = await servico.ObterFinanceiroAsync(null, null, null, null, null, null);
 
             var item = Assert.Single(resposta.PorTurma);
-            Assert.Equal("Atendimento particular", item.Chave);
+            Assert.Equal("Sem aula vinculada", item.Chave); // specs/096
+        }
+
+        // specs/096: o grupo e o registro; homonimos ficam separados e distinguiveis.
+        [Fact]
+        public async Task Alunos_De_Mesmo_Nome_Ficam_Em_Linhas_Separadas_Com_O_RA()
+        {
+            var fake = new FakeRelatorioRepository();
+            fake.Pagos.Add(NovoPagamento(1, NovoAluno(1, "Ana"), 100m));
+            fake.Pagos.Add(NovoPagamento(2, NovoAluno(2, "Ana"), 30m));
+            fake.Pagos.Add(NovoPagamento(3, NovoAluno(3, "Beto"), 10m));
+
+            var resposta = await CriarServico(fake).ObterFinanceiroAsync(null, null, null, null, null, null);
+
+            Assert.Equal(new[] { "Ana (RA 1)", "Ana (RA 2)", "Beto" }, resposta.PorAluno.Select(i => i.Chave));
+            Assert.Equal(new[] { 100m, 30m, 10m }, resposta.PorAluno.Select(i => i.Total));
+        }
+
+        [Fact]
+        public async Task Turmas_De_Mesmo_Nome_Ficam_Em_Linhas_Separadas()
+        {
+            var um = NovaTurma(1, "Turma A");
+            var outra = NovaTurma(2, "Turma A");
+            var aluno = NovoAluno(1, "Ana", um, outra);
+            var fake = new FakeRelatorioRepository();
+            fake.Pagos.Add(NovoPagamento(1, aluno, 100m, NovaAula(1, um)));
+            fake.Pagos.Add(NovoPagamento(2, aluno, 40m, NovaAula(2, outra)));
+
+            var resposta = await CriarServico(fake).ObterFinanceiroAsync(null, null, null, null, null, null);
+
+            Assert.Equal(new[] { "Turma A (turma 1)", "Turma A (turma 2)" }, resposta.PorTurma.Select(i => i.Chave));
         }
 
         [Fact]

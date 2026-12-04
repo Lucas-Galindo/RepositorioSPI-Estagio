@@ -204,6 +204,8 @@ namespace SPI.Application.Tests.VinculosCobranca
 
     public class FakeAlunoRepositoryParaVinculo : IAlunoRepository
     {
+        public Task<Dictionary<int, int>> ContarPresencasValidasAsync(IReadOnlyCollection<int> alunoIds, CancellationToken cancellationToken = default) => Task.FromResult(new Dictionary<int, int>());
+
         public List<Aluno> Alunos { get; } = new();
 
         public Task<Aluno?> ObterPorIdAsync(int id, CancellationToken cancellationToken = default) =>

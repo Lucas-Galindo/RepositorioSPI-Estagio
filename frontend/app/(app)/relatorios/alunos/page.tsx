@@ -13,6 +13,7 @@ import { listarPagamentos, type Pagamento } from "@/lib/api/pagamentos";
 import { listarAulas, type Aula } from "@/lib/api/aulas";
 import { listarMaterias, type Materia } from "@/lib/api/materias";
 import { currency } from "@/lib/format";
+import { ApiError } from "@/lib/api/client";
 
 // Dashboard de negocio da base de alunos (Sprint 2 da evolucao de
 // Relatorios). O protótipo (spi_prototipo_clay_final.html) tem um painel
@@ -37,6 +38,7 @@ export default function DashboardAlunosPage() {
   const [aulas, setAulas] = useState<Aula[]>([]);
   const [materias, setMaterias] = useState<Materia[]>([]);
   const [erro, setErro] = useState("");
+  const [erroPeriodo, setErroPeriodo] = useState("");
 
   const [inicio, setInicio] = useState("");
   const [fim, setFim] = useState("");
@@ -50,9 +52,28 @@ export default function DashboardAlunosPage() {
       .then(setAlunos)
       .catch(() => setErro("Não foi possível carregar os alunos."));
     listarPagamentos(sessao.accessToken).then(setPagamentos).catch(() => setPagamentos([]));
-    listarAulas(sessao.accessToken).then(setAulas).catch(() => setAulas([]));
     listarMaterias(sessao.accessToken, { ativo: true }).then(setMaterias).catch(() => setMaterias([]));
   }, [sessao]);
+
+  // specs/096: o periodo vai para o servidor, que recusa o invertido; aqui nao se comparam as datas.
+  useEffect(() => {
+    if (!sessao) return;
+    let atual = true;
+    listarAulas(sessao.accessToken, { dataInicio: inicio || undefined, dataFim: fim || undefined })
+      .then((r) => {
+        if (!atual) return;
+        setAulas(r);
+        setErroPeriodo("");
+      })
+      .catch((excecao) => {
+        if (!atual) return;
+        setAulas([]);
+        setErroPeriodo(excecao instanceof ApiError ? excecao.message : "Não foi possível carregar as aulas.");
+      });
+    return () => {
+      atual = false;
+    };
+  }, [sessao, inicio, fim]);
 
   const selecionarSemestre = (valor: string) => {
     setSemestre(valor);
@@ -76,7 +97,7 @@ export default function DashboardAlunosPage() {
   if (!alunos) return <p className="count-text">Carregando...</p>;
 
   const dentroDoPeriodo = (dataIso: string) => (!inicio || dataIso >= inicio) && (!fim || dataIso <= fim);
-  const aulasNoPeriodo = aulas.filter((a) => dentroDoPeriodo(a.dataInicio));
+  const aulasNoPeriodo = aulas.filter((a) => a.status !== "Cancelada");
   const pagamentosNoPeriodo = pagamentos.filter((p) => (p.dataPagamento ? dentroDoPeriodo(p.dataPagamento) : false));
 
   // Alunos com pelo menos uma aula da matéria filtrada, no período.
@@ -103,9 +124,10 @@ export default function DashboardAlunosPage() {
 
   // Materia principal de cada aluno = materia com mais aulas frequentadas no periodo.
   const contagemPorAlunoMateria = new Map<number, Map<string, number>>();
-  aulasNoPeriodo.forEach((aula) => {
+  // specs/096: "frequentada" = presenca confirmada em aula realizada.
+  aulasNoPeriodo.filter((aula) => aula.status === "Realizada").forEach((aula) => {
     aula.alunos.forEach((al) => {
-      if (!idsAlunosFiltrados.has(al.alunoId)) return;
+      if (al.presente !== true || !idsAlunosFiltrados.has(al.alunoId)) return;
       if (!contagemPorAlunoMateria.has(al.alunoId)) contagemPorAlunoMateria.set(al.alunoId, new Map());
       const porMateria = contagemPorAlunoMateria.get(al.alunoId)!;
       porMateria.set(aula.materiaNome, (porMateria.get(aula.materiaNome) ?? 0) + 1);
@@ -197,6 +219,10 @@ export default function DashboardAlunosPage() {
         )}
       </div>
 
+      {erroPeriodo ? (
+        <EmptyState title="Não foi possível carregar" desc={erroPeriodo} />
+      ) : (
+        <>
       <div className="kpi-row kpi-row-3">
         <div className="kpi">
           <div className="label">
@@ -303,6 +329,8 @@ export default function DashboardAlunosPage() {
           <EmptyState title="Nenhum aluno encontrado" desc="Ajuste os filtros para ver outros resultados." />
         )}
       </div>
+        </>
+      )}
     </>
   );
 }

@@ -79,6 +79,8 @@ namespace SPI.Application.Tests.Alunos
         // dentro de uma requisicao.
         private sealed class AlunoRepositoryComOMesmoAluno : IAlunoRepository
         {
+            public Task<Dictionary<int, int>> ContarPresencasValidasAsync(IReadOnlyCollection<int> alunoIds, CancellationToken cancellationToken = default) => Task.FromResult(new Dictionary<int, int>());
+
             private readonly Aluno _aluno;
             public AlunoRepositoryComOMesmoAluno(Aluno aluno) => _aluno = aluno;
 

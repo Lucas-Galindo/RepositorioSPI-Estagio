@@ -8,6 +8,8 @@
 
 **Input**: User description: "Corrigir o cálculo de '% Frequência do Aluno' (Relatório Histórico do Aluno, Estória 13): hoje o valor é Aluno.Frequencia (contador vitalício, incrementado a cada presença desde sempre) dividido pelo total de aulas Realizadas dentro do filtro de período atual, multiplicado por 100 — o que pode gerar percentuais acima de 100% quando o filtro de período é mais restrito que o histórico total do aluno (ex: contador vitalício de 50 presenças ÷ 10 aulas no mês filtrado = 500%). Correção: o percentual de frequência deve ser calculado dentro do MESMO período do filtro aplicado — presenças reais do aluno no período filtrado ÷ total de aulas Realizadas no mesmo período filtrado × 100, nunca usando o contador vitalício como numerador quando há filtro de período. Quando não há filtro de período (relatório sem recorte de data), o comportamento pode continuar usando o contador vitalício normalmente, já que nesse caso os dois teoricamente coincidem."
 
+**Atualização (2026-12-03, ver [096-revisao-home-financeiro-relatorios](../096-revisao-home-financeiro-relatorios/spec.md))**: o contador gravado no aluno deixa de ser usado também na consulta sem filtro (altera o FR-002); a frequência vem sempre das presenças em aulas realizadas e não excluídas.
+
 ## Nota de investigação prévia
 
 Confirmado por leitura do código atual:

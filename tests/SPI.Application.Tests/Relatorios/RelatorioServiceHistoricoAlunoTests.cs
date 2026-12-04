@@ -117,7 +117,7 @@ namespace SPI.Application.Tests.Relatorios
         }
 
         [Fact]
-        public async Task Sem_Nenhum_Filtro_Restritivo_Continua_Usando_Contador_Vitalicio()
+        public async Task Sem_Filtro_Tambem_Usa_As_Presencas_Das_Aulas_E_Nunca_Passa_De_100()
         {
             var (aluno, aulas) = CriarCenarioBase();
             var fakeAulas = new FakeAulaRepository { Aulas = aulas };
@@ -127,9 +127,8 @@ namespace SPI.Application.Tests.Relatorios
             var resposta = await servico.ObterHistoricoAlunoAsync(
                 aluno.Id, null, null, null, null);
 
-            // 50 (Frequencia vitalicia) / 10 (Realizadas no filtro) * 100 = 500%
-            // comportamento inalterado quando nenhum filtro restringe a consulta.
-            Assert.Equal(500.0m, resposta.PercentualFrequencia);
+            // specs/096: o contador gravado (50) nao entra mais; 8 presencas em 10 aulas realizadas.
+            Assert.Equal(80.0m, resposta.PercentualFrequencia);
         }
 
         [Fact]
@@ -198,6 +197,7 @@ namespace SPI.Application.Tests.Relatorios
                 Task.FromResult(new List<Aluno>());
             public Task<bool> ExisteCpfAsync(string cpf, int? ignorarId = null, CancellationToken cancellationToken = default) =>
                 Task.FromResult(false);
+            public Task<Dictionary<int, int>> ContarPresencasValidasAsync(IReadOnlyCollection<int> alunoIds, CancellationToken cancellationToken = default) => Task.FromResult(new Dictionary<int, int>());
             public Task<(int Id, string Ra)> CadastrarAsync(NovoAluno aluno, CancellationToken cancellationToken = default) =>
                 Task.FromResult((0, string.Empty));
             public Task VincularTurmaAsync(int alunoId, int turmaId, CancellationToken cancellationToken = default) => Task.CompletedTask;

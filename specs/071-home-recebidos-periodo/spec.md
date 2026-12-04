@@ -8,6 +8,8 @@
 
 **Input**: Pedido do usuário (2026-11-05), card do Trello "Home: card 'Recebidos no período' e rótulos dos cards acompanhando o filtro de período": "Conferir se na home os filtros também se aplicam aos cards de alunos atendidos e recebidos no mês. No caso, eu preciso que este card de recebidos no mês seja 'Recebidos no período'."
 
+**Atualização (2026-12-03, ver [096-revisao-home-financeiro-relatorios](../096-revisao-home-financeiro-relatorios/spec.md))**: "Alunos atendidos" conta só quem teve presença confirmada, e a legenda passa a dizer "Com presença em aula no período" (altera o FR-002 e o FR-006).
+
 ## Contexto (estado atual, lido do código e conferido no Chrome em 2026-11-05)
 
 - A Home tem três filtros na seção de pacotes: **aluno** ("Todos os alunos"), **período a partir de** e **período até**. A tela envia os três ao servidor (`GET /api/dashboard`).

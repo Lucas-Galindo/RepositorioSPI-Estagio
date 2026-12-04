@@ -8,6 +8,8 @@
 
 **Input**: Registro retroativo do comportamento real da Estória 15 (Relatório Financeiro/Faturamento) da ERS "PROFESSORAS INDEPENDENTES_v1.4", com base no código-fonte atual, não na ERS original.
 
+**Atualização (2026-12-03, ver [096-revisao-home-financeiro-relatorios](../096-revisao-home-financeiro-relatorios/spec.md))**: a inadimplência considera só o que já venceu; o agrupamento por turma ganhou "Sem aula vinculada" (altera o FR-002); alunos e turmas homônimos ficam em linhas separadas; só com a data "até" o período começa no dia 1º do mês dela.
+
 ## Nota histórica
 
 Este é o único dos relatórios "de listagem" (Estórias 12-14, 16-18) que o endpoint original (`GET /api/relatorios/financeiro`) é efetivamente consumido por uma tela. Além disso, o sistema evoluiu bem além do que a ERS previa: existe hoje uma tela "Financeiro → Visão Geral" separada (não baseada em `/api/relatorios`, mas em um endpoint próprio combinando Contas a Receber e a Pagar) e uma segunda aba de "Visão de Indicadores" (inadimplência, prazo médio de atraso, fluxo de caixa) adicionada em sprint posterior, sem equivalente na ERS original.

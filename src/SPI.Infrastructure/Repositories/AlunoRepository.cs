@@ -136,6 +136,13 @@ namespace SPI.Infrastructure.Repositories
         public async Task VincularTurmaAsync(int alunoId, int turmaId, CancellationToken cancellationToken = default) =>
             await _dbContext.AlunosTurma.AddAsync(new AlunoTurma { AlunoId = alunoId, TurmaId = turmaId }, cancellationToken);
 
+        public Task<Dictionary<int, int>> ContarPresencasValidasAsync(IReadOnlyCollection<int> alunoIds, CancellationToken cancellationToken = default) =>
+            _dbContext.AulaAlunos
+                .Where(aa => alunoIds.Contains(aa.AlunoId) && aa.Presente == true && aa.Aula.Ativo && aa.Aula.Status == "Realizada")
+                .GroupBy(aa => aa.AlunoId)
+                .Select(g => new { AlunoId = g.Key, Total = g.Count() })
+                .ToDictionaryAsync(x => x.AlunoId, x => x.Total, cancellationToken);
+
         public Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default) =>
             _dbContext.SaveChangesAsync(cancellationToken);
     }

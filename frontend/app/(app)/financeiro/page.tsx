@@ -88,7 +88,8 @@ export default function FinanceiroPage() {
       {erro && <EmptyState title="Não foi possível carregar" desc={erro} />}
       {!erro && !dados && <p className="count-text">Carregando...</p>}
 
-      {dados && (
+      {/* specs/096: com erro, os totais da consulta anterior saem da tela. */}
+      {!erro && dados && (
         <>
           {temFiltro && (
             <p className="hint" style={{ marginTop: -8, marginBottom: 14 }}>

@@ -1,3 +1,4 @@
+using SPI.Application.Dashboard.Services;
 using SPI.Application.Financeiro.Dtos;
 using SPI.Domain.Repositories;
 
@@ -26,11 +27,10 @@ namespace SPI.Application.Financeiro.Services
             string? materiaNome = null,
             string? alunoBusca = null)
         {
-            // Mesma convencao de periodo padrao do Dashboard (Estoria 11):
-            // sem periodo informado, assume o mes corrente.
+            // Mesma resolucao de periodo do Dashboard (Estoria 11): sem datas, o mes corrente; so com o "ate",
+            // do dia 1 do mes dele (specs/096 -- antes o "ate" antigo formava um periodo vazio).
             var hoje = DateOnly.FromDateTime(DateTime.Now);
-            var inicio = periodoInicio ?? new DateOnly(hoje.Year, hoje.Month, 1);
-            var fim = periodoFim ?? inicio.AddMonths(1).AddDays(-1);
+            var (inicio, fim) = DashboardService.ResolverPeriodo(periodoInicio, periodoFim, hoje);
 
             // Os filtros de turma/materia/aluno valem so para a receita; despesa (contas a pagar)
             // nao tem ligacao com aluno, turma ou materia e nunca e filtrada.

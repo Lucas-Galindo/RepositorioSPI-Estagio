@@ -1,6 +1,7 @@
 using SPI.Api.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SPI.Application.Dashboard.Services;
 using SPI.Application.Relatorios.Services;
 using SPI.Domain.Enums;
 
@@ -133,8 +134,7 @@ namespace SPI.Api.Controllers
             [FromQuery] DateOnly? inicio, [FromQuery] DateOnly? fim, [FromQuery] int? turmaId, [FromQuery] int? materiaId)
         {
             var hoje = DateOnly.FromDateTime(DateTime.Now);
-            var periodoInicio = inicio ?? new DateOnly(hoje.Year, hoje.Month, 1);
-            var periodoFim = fim ?? periodoInicio.AddMonths(1).AddDays(-1);
+            var (periodoInicio, periodoFim) = DashboardService.ResolverPeriodo(inicio, fim, hoje); // specs/096
 
             return Ok(await _relatorioService.ObterPeriodoAgendaAsync(periodoInicio, periodoFim, turmaId, materiaId));
         }

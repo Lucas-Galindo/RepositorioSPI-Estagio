@@ -1,4 +1,5 @@
 using SPI.Application.Dashboard.Dtos;
+using SPI.Application.Dashboard.Services;
 using SPI.Application.Pagamentos.Services;
 using SPI.Application.Relatorios.Dtos;
 using SPI.Domain.Entities;
@@ -57,18 +58,11 @@ namespace SPI.Application.Relatorios.Services
             var aulasBrutas = await _aulaRepository.ListarAsync(status, turmaId, alunoId, inicio, fim, cancellationToken);
             var aulas = aulasBrutas.Select(MapearAgendaItem).ToList();
 
-            // Formula da Estoria 13, corrigida pela Estoria 033: com qualquer filtro
-            // restritivo (periodo, status ou turma), o numerador e a contagem real de
-            // presencas do aluno dentro do mesmo filtro que ja compoe o denominador -
-            // nunca o contador vitalicio (Aluno.Frequencia), que poderia gerar percentuais
-            // acima de 100%. Sem nenhum filtro restritivo, o contador vitalicio e mantido
-            // (comportamento inalterado, pois nesse caso os dois coincidem).
+            // Presencas / aulas realizadas, sempre dentro das mesmas aulas listadas (Estoria 13 e specs/033). Desde a
+            // specs/096 o contador gravado no aluno nao entra: ele contava aulas excluidas e passava de 100%.
             var totalRealizadasNoFiltro = aulasBrutas.Count(a => a.Status == "Realizada");
-            var temFiltroRestritivo = inicio.HasValue || fim.HasValue || turmaId.HasValue || !string.IsNullOrWhiteSpace(status);
-            var numerador = temFiltroRestritivo
-                ? aulasBrutas.Count(a => a.Status == "Realizada" && a.AulaAlunos.Any(aa => aa.AlunoId == alunoId && aa.Presente == true))
-                : aluno.Frequencia;
-            var percentual = totalRealizadasNoFiltro == 0 ? 0m : Math.Round((decimal)numerador / totalRealizadasNoFiltro * 100, 1);
+            var presencas = aulasBrutas.Count(a => a.Status == "Realizada" && a.AulaAlunos.Any(aa => aa.AlunoId == alunoId && aa.Presente == true));
+            var percentual = totalRealizadasNoFiltro == 0 ? 0m : Math.Round((decimal)presencas / totalRealizadasNoFiltro * 100, 1);
 
             return new RelatorioHistoricoAlunoResponse
             {
@@ -145,32 +139,51 @@ namespace SPI.Application.Relatorios.Services
                     .Select(g => new RelatorioFinanceiroItem { Chave = g.Key, Total = g.Sum(p => p.ValorFinal) })
                     .OrderByDescending(i => i.Total)
                     .ToList(),
-                PorAluno = pagos
-                    .GroupBy(p => p.Aluno.Nome)
-                    .Select(g => new RelatorioFinanceiroItem { Chave = g.Key, Total = g.Sum(p => p.ValorFinal) })
-                    .OrderByDescending(i => i.Total)
-                    .ToList(),
+                PorAluno = AgruparPorAluno(pagos),
                 // specs/029: turma da(s) Aula(s) efetivamente cobertas pelo
                 // pagamento (via PagamentoAula), nao mais a lista generica de
-                // turmas do Aluno -- ver DeterminarChaveTurma.
-                PorTurma = pagos
-                    .GroupBy(DeterminarChaveTurma)
-                    .Select(g => new RelatorioFinanceiroItem { Chave = g.Key, Total = g.Sum(p => p.ValorFinal) })
-                    .OrderByDescending(i => i.Total)
-                    .ToList()
+                // turmas do Aluno -- ver DeterminarGrupoTurma.
+                PorTurma = AgruparPorTurma(pagos)
             };
+        }
+
+        private static List<RelatorioFinanceiroItem> AgruparPorAluno(IEnumerable<Pagamento> pagos) =>
+            Rotular(pagos
+                .GroupBy(p => p.AlunoId)
+                .Select(g => (g.First().Aluno.Nome, $"RA {g.First().Aluno.Ra}", g.Sum(p => p.ValorFinal))));
+
+        private static List<RelatorioFinanceiroItem> AgruparPorTurma(IEnumerable<Pagamento> pagos) =>
+            Rotular(pagos
+                .GroupBy(DeterminarGrupoTurma)
+                .Select(g => (g.Key.Nome, $"turma {g.Key.TurmaId}", g.Sum(p => p.ValorFinal))));
+
+        // specs/096: o grupo e o registro, nao o nome; quando dois tem o mesmo nome, a marca os distingue.
+        private static List<RelatorioFinanceiroItem> Rotular(IEnumerable<(string Nome, string Marca, decimal Total)> grupos)
+        {
+            var lista = grupos.ToList();
+            var repetidos = lista.GroupBy(g => g.Nome).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+
+            return lista
+                .Select(g => new RelatorioFinanceiroItem { Chave = repetidos.Contains(g.Nome) ? $"{g.Nome} ({g.Marca})" : g.Nome, Total = g.Total })
+                .OrderByDescending(i => i.Total)
+                .ToList();
         }
 
         // specs/029: determina o grupo "Por Turma" de um pagamento a partir das
         // turmas das aulas que ele efetivamente cobre (Pagamento -> PagamentoAula
-        // -> Aula.TurmaId), nao da lista geral de turmas do aluno. "Atendimento
-        // particular" quando nenhuma aula vinculada tem turma (ou nao ha aula
-        // vinculada); "Multiplas turmas" quando as aulas cobertas pertencem a
-        // mais de uma turma distinta, ou combinam turma com aula sem turma
-        // (ver spec.md FR-002/FR-003/FR-004).
-        private static string DeterminarChaveTurma(Pagamento pagamento)
+        // -> Aula.TurmaId), nao da lista geral de turmas do aluno. "Sem aula
+        // vinculada" quando o pagamento nao cobre aula nenhuma -- mensalidade, plano,
+        // pacote, lancamento manual (specs/096); "Atendimento particular" quando as
+        // aulas cobertas nao tem turma; "Multiplas turmas" quando pertencem a mais de
+        // uma turma distinta, ou combinam turma com aula sem turma.
+        private static (int? TurmaId, string Nome) DeterminarGrupoTurma(Pagamento pagamento)
         {
             var aulas = pagamento.PagamentosAula.Select(pa => pa.Aula).ToList();
+            if (aulas.Count == 0)
+            {
+                return (null, "Sem aula vinculada");
+            }
+
             var turmasDistintas = aulas
                 .Where(a => a.TurmaId.HasValue)
                 .Select(a => a.TurmaId!.Value)
@@ -180,15 +193,15 @@ namespace SPI.Application.Relatorios.Services
 
             if (turmasDistintas.Count == 0)
             {
-                return "Atendimento particular";
+                return (null, "Atendimento particular");
             }
 
             if (turmasDistintas.Count == 1 && !temAulaSemTurma)
             {
-                return aulas.First(a => a.TurmaId == turmasDistintas[0]).Turma!.Nome;
+                return (turmasDistintas[0], aulas.First(a => a.TurmaId == turmasDistintas[0]).Turma!.Nome);
             }
 
-            return "Múltiplas turmas";
+            return (null, "Múltiplas turmas");
         }
 
         // Sprint 3 da evolucao do Financeiro: mesmos indicadores do Dashboard
@@ -201,8 +214,8 @@ namespace SPI.Application.Relatorios.Services
             DateOnly? inicio, DateOnly? fim, int? turmaId, int? materiaId, int? alunoId, CancellationToken cancellationToken = default)
         {
             var hoje = DateOnly.FromDateTime(DateTime.Now);
-            var periodoInicio = inicio ?? new DateOnly(hoje.Year, hoje.Month, 1);
-            var periodoFim = fim ?? periodoInicio.AddMonths(1).AddDays(-1);
+            // specs/096: mesma resolucao de periodo da Home (so o "ate" comeca no dia 1 do mes dele).
+            var (periodoInicio, periodoFim) = DashboardService.ResolverPeriodo(inicio, fim, hoje);
 
             var valorFaturado = await _relatorioRepository.ObterValorFaturadoNoPeriodoAsync(
                 periodoInicio, periodoFim, cancellationToken, turmaId, materiaId, alunoId);
@@ -324,6 +337,8 @@ namespace SPI.Application.Relatorios.Services
         {
             var alunos = await _alunoRepository.ListarAsync(nome, ra: null, turmaId, ativo, cancellationToken);
 
+            var presencas = await _alunoRepository.ContarPresencasValidasAsync(alunos.Select(a => a.Id).ToList(), cancellationToken);
+
             return alunos.Select(a => new RelatorioAlunoItem
             {
                 Id = a.Id,
@@ -334,7 +349,7 @@ namespace SPI.Application.Relatorios.Services
                 EmailResponsavel = a.EmailResponsavel,
                 Turmas = a.AlunosTurma.Select(at => at.Turma.Nome).ToList(),
                 ValorAula = a.ValorAula,
-                Frequencia = a.Frequencia,
+                Frequencia = presencas.GetValueOrDefault(a.Id),
                 Ativo = a.Ativo
             }).ToList();
         }

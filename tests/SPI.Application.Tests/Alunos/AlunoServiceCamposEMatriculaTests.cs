@@ -39,6 +39,7 @@ namespace SPI.Application.Tests.Alunos
             var (alunos, a) = Falso<IAlunoRepository>.Criar();
             a.Respostas["ObterPorIdAsync"] = _ => Task.FromResult<Aluno?>(aluno);
             a.Respostas["SalvarAlteracoesAsync"] = _ => Task.CompletedTask;
+            a.Respostas["ContarPresencasValidasAsync"] = _ => Task.FromResult(new Dictionary<int, int>());
             a.Respostas["ExisteCpfAsync"] = args => { cpfConsultado?.Invoke((string)args[0]!); return Task.FromResult(false); };
             var (turmas, t) = Falso<ITurmaRepository>.Criar();
             t.Respostas["ObterPorIdAsync"] = _ => Task.FromResult(turma);

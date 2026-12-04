@@ -221,7 +221,8 @@ namespace SPI.Infrastructure.Repositories
 
         public Task<int> ContarAulasDaMateriaNoPeriodoAsync(int materiaId, DateOnly? inicio, DateOnly? fim, CancellationToken cancellationToken = default)
         {
-            var query = _dbContext.Aulas.Where(a => a.Ativo && a.MateriaId == materiaId);
+            // specs/096: aula ministrada = realizada.
+            var query = _dbContext.Aulas.Where(a => a.Ativo && a.Status == "Realizada" && a.MateriaId == materiaId);
 
             if (inicio.HasValue)
             {
@@ -237,7 +238,8 @@ namespace SPI.Infrastructure.Repositories
 
         public Task<int> ContarAlunosAtendidosDaMateriaNoPeriodoAsync(int materiaId, DateOnly? inicio, DateOnly? fim, CancellationToken cancellationToken = default)
         {
-            var query = _dbContext.AulaAlunos.Where(aa => aa.Aula.Ativo && aa.Aula.MateriaId == materiaId);
+            // specs/096: atendido = presente em aula realizada.
+            var query = _dbContext.AulaAlunos.Where(aa => aa.Presente == true && aa.Aula.Ativo && aa.Aula.Status == "Realizada" && aa.Aula.MateriaId == materiaId);
 
             if (inicio.HasValue)
             {
@@ -292,7 +294,8 @@ namespace SPI.Infrastructure.Repositories
 
         public Task<int> ContarAlunosAtendidosNoPeriodoAsync(DateOnly inicio, DateOnly fim, CancellationToken cancellationToken = default, int? alunoId = null) =>
             _dbContext.AulaAlunos
-                .Where(aa => aa.Aula.Ativo && aa.Aula.Status == "Realizada" && aa.Aula.DataInicio >= inicio && aa.Aula.DataInicio <= fim
+                .Where(aa => aa.Presente == true // specs/096: quem faltou nao foi atendido
+                    && aa.Aula.Ativo && aa.Aula.Status == "Realizada" && aa.Aula.DataInicio >= inicio && aa.Aula.DataInicio <= fim
                     && (alunoId == null || aa.AlunoId == alunoId))
                 .Select(aa => aa.AlunoId)
                 .Distinct()
@@ -346,16 +349,17 @@ namespace SPI.Infrastructure.Repositories
             int? turmaId = null, int? materiaId = null, int? alunoId = null)
         {
             var hoje = DateOnly.FromDateTime(DateTime.Now);
+            // specs/096: so entra o que ja venceu; conta a vencer nao dilui o percentual.
             var query = AplicarFiltroReceita(
-                _dbContext.Pagamentos.Where(p => p.Status != "Cancelado" && p.DataVencimento >= inicio && p.DataVencimento <= fim),
+                _dbContext.Pagamentos.Where(p => p.Status != "Cancelado" && p.DataVencimento >= inicio && p.DataVencimento <= fim && p.DataVencimento < hoje),
                 turmaId, materiaId, alunoId);
             var contas = await query
-                .Select(p => new { p.ValorFinal, p.Status, p.DataVencimento })
+                .Select(p => new { p.ValorFinal, p.Status })
                 .ToListAsync(cancellationToken);
 
             var total = contas.Sum(c => c.ValorFinal);
             var inadimplente = contas
-                .Where(c => c.Status == "Pendente" && c.DataVencimento < hoje)
+                .Where(c => c.Status == "Pendente")
                 .Sum(c => c.ValorFinal);
 
             return (total, inadimplente);

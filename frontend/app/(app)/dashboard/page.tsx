@@ -20,7 +20,8 @@ const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta"
 function diasDaSemana(): { chave: string; label: string; curto: string }[] {
   const hoje = new Date();
   const inicio = new Date(hoje);
-  inicio.setDate(hoje.getDate() - hoje.getDay() + 1); // segunda-feira
+  // specs/096: a semana (segunda a domingo) que contem hoje; no domingo, getDay() = 0 levava a semana seguinte.
+  inicio.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7));
 
   return Array.from({ length: 7 }, (_, i) => {
     const dia = new Date(inicio);
@@ -94,7 +95,9 @@ export default function DashboardPage() {
   const sufixoAluno = alunoId ? " · do aluno selecionado" : "";
 
   const aulasHoje = (aulas ?? []).filter((a) => a.dataInicio === hojeIso).sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
-  const proxima = aulasHoje.find((a) => a.status === "Agendada") ?? aulasHoje[0];
+  // specs/096: so uma aula agendada que ainda nao terminou; cancelada, realizada ou encerrada nao e "proxima".
+  const agora = new Date().toTimeString().slice(0, 5);
+  const proxima = aulasHoje.find((a) => a.status === "Agendada" && a.horaFim.slice(0, 5) > agora);
 
   return (
     <>
@@ -129,7 +132,7 @@ export default function DashboardPage() {
           </div>
           <div className="card-eyebrow">Alunos atendidos</div>
           <div className="big-value">{alunosAtendidos ?? "—"}</div>
-          <div className="big-label">Com aula realizada no período{sufixoAluno}</div>
+          <div className="big-label">Com presença em aula no período{sufixoAluno}</div>
         </div>
 
         <div className="card card-small">

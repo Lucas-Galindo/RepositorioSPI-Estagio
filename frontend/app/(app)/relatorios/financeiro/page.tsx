@@ -282,7 +282,8 @@ export default function RelatorioFinanceiroPage() {
       {aba === "financeiro" && erro && <EmptyState title="Não foi possível carregar" desc={erro} />}
       {aba === "financeiro" && !erro && !dados && <p className="count-text">Carregando...</p>}
 
-      {aba === "financeiro" && dados && (
+      {/* specs/096: com erro, os totais da consulta anterior saem da tela (vale tambem para os indicadores). */}
+      {aba === "financeiro" && !erro && dados && (
         <>
           <div className="kpi-row kpi-row-3">
             <div className="kpi">
@@ -338,7 +339,7 @@ export default function RelatorioFinanceiroPage() {
                 <Icon name="users" size={15} /> Somatória por turma
               </h4>
               <p className="hint" style={{ marginTop: -4, marginBottom: 10 }}>
-                Total recebido, atribuído por turma do aluno
+                Total recebido, pela turma das aulas cobradas
               </p>
               {dados.porTurma.length ? (
                 <div className="bar-list">
@@ -428,7 +429,7 @@ export default function RelatorioFinanceiroPage() {
       {aba === "indicadores" && erroIndicadores && <EmptyState title="Não foi possível carregar" desc={erroIndicadores} />}
       {aba === "indicadores" && !erroIndicadores && !indicadoresDados && <p className="count-text">Carregando...</p>}
 
-      {aba === "indicadores" && indicadoresDados && (
+      {aba === "indicadores" && !erroIndicadores && indicadoresDados && (
         <>
           <div className="kpi-row kpi-row-2">
             <div className="kpi">

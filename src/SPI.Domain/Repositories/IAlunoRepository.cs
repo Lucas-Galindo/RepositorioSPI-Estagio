@@ -23,6 +23,10 @@ namespace SPI.Domain.Repositories
 
         Task VincularTurmaAsync(int alunoId, int turmaId, CancellationToken cancellationToken = default);
 
+        // specs/096: frequencia = presencas confirmadas em aulas realizadas e nao excluidas (alunoId -> total).
+        // Aluno sem nenhuma nao aparece.
+        Task<Dictionary<int, int>> ContarPresencasValidasAsync(IReadOnlyCollection<int> alunoIds, CancellationToken cancellationToken = default);
+
         Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default);
     }
 }

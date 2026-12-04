@@ -11,6 +11,7 @@ import { usePageHeader } from "@/lib/usePageHeader";
 import { listarTurmas, type Turma } from "@/lib/api/turmas";
 import { listarAulas, type Aula } from "@/lib/api/aulas";
 import { listarMaterias, type Materia } from "@/lib/api/materias";
+import { ApiError } from "@/lib/api/client";
 
 // Dashboard de negocio das turmas (Sprint 2 da evolucao de Relatorios). O
 // protótipo (spi_prototipo_clay_final.html) tem um painel "turmas por nivel
@@ -32,6 +33,7 @@ export default function DashboardTurmasPage() {
   const [aulas, setAulas] = useState<Aula[]>([]);
   const [materias, setMaterias] = useState<Materia[]>([]);
   const [erro, setErro] = useState("");
+  const [erroPeriodo, setErroPeriodo] = useState("");
 
   const [inicio, setInicio] = useState("");
   const [fim, setFim] = useState("");
@@ -41,12 +43,31 @@ export default function DashboardTurmasPage() {
 
   useEffect(() => {
     if (!sessao) return;
-    listarTurmas(sessao.accessToken)
+    listarTurmas(sessao.accessToken, { ativo: true }) // specs/096: a tela fala em turmas ativas
       .then(setTurmas)
       .catch(() => setErro("Não foi possível carregar as turmas."));
-    listarAulas(sessao.accessToken).then(setAulas).catch(() => setAulas([]));
     listarMaterias(sessao.accessToken, { ativo: true }).then(setMaterias).catch(() => setMaterias([]));
   }, [sessao]);
+
+  // specs/096: o periodo vai para o servidor, que recusa o invertido; aqui nao se comparam as datas.
+  useEffect(() => {
+    if (!sessao) return;
+    let atual = true;
+    listarAulas(sessao.accessToken, { dataInicio: inicio || undefined, dataFim: fim || undefined })
+      .then((r) => {
+        if (!atual) return;
+        setAulas(r);
+        setErroPeriodo("");
+      })
+      .catch((excecao) => {
+        if (!atual) return;
+        setAulas([]);
+        setErroPeriodo(excecao instanceof ApiError ? excecao.message : "Não foi possível carregar as aulas.");
+      });
+    return () => {
+      atual = false;
+    };
+  }, [sessao, inicio, fim]);
 
   const selecionarSemestre = (valor: string) => {
     setSemestre(valor);
@@ -69,10 +90,10 @@ export default function DashboardTurmasPage() {
   if (erro) return <EmptyState title="Não foi possível carregar" desc={erro} />;
   if (!turmas) return <p className="count-text">Carregando...</p>;
 
-  const dentroDoPeriodo = (dataIso: string) => (!inicio || dataIso >= inicio) && (!fim || dataIso <= fim);
+  // specs/096: aula cancelada nao conta em nenhum painel.
   const aulasFiltradas = aulas.filter(
     (a) =>
-      dentroDoPeriodo(a.dataInicio) &&
+      a.status !== "Cancelada" &&
       (!materiaId || a.materiaId === Number(materiaId)) &&
       (!turmaId || a.turmaId === Number(turmaId))
   );
@@ -141,6 +162,10 @@ export default function DashboardTurmasPage() {
         )}
       </div>
 
+      {erroPeriodo ? (
+        <EmptyState title="Não foi possível carregar" desc={erroPeriodo} />
+      ) : (
+        <>
       <div className="kpi-row kpi-row-3">
         <div className="kpi">
           <div className="label">
@@ -228,6 +253,8 @@ export default function DashboardTurmasPage() {
           <EmptyState title="Nenhuma turma encontrada" desc="Ajuste os filtros para ver outros resultados." />
         )}
       </div>
+        </>
+      )}
     </>
   );
 }

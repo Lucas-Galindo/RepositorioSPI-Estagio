@@ -30,7 +30,8 @@ namespace SPI.Application.Alunos.Services
         public async Task<List<AlunoResponse>> ListarAsync(string? nome, string? ra, int? turmaId, bool? ativo, CancellationToken cancellationToken = default, bool incluirCobranca = false)
         {
             var alunos = await _alunoRepository.ListarAsync(nome, ra, turmaId, ativo, cancellationToken);
-            var respostas = alunos.Select(Mapear).ToList();
+            var presencas = await _alunoRepository.ContarPresencasValidasAsync(alunos.Select(a => a.Id).ToList(), cancellationToken);
+            var respostas = alunos.Select(a => Mapear(a, presencas.GetValueOrDefault(a.Id))).ToList();
 
             // specs/068: o resumo de cobranca so e calculado quando a tela pede (a lista de alunos e usada por
             // varias telas apenas para escolher um aluno). Uma chamada em lote para a lista toda.
@@ -51,7 +52,7 @@ namespace SPI.Application.Alunos.Services
             var aluno = await _alunoRepository.ObterPorIdAsync(id, cancellationToken)
                 ?? throw new NaoEncontradoException("Aluno nao encontrado.");
 
-            return Mapear(aluno);
+            return await ResponderAsync(aluno, cancellationToken);
         }
 
         public async Task<AlunoResponse> CadastrarAsync(CadastrarAlunoRequest request, CancellationToken cancellationToken = default)
@@ -118,7 +119,7 @@ namespace SPI.Application.Alunos.Services
 
             var aluno = await _alunoRepository.ObterPorIdAsync(id, cancellationToken);
 
-            return Mapear(aluno!);
+            return await ResponderAsync(aluno!, cancellationToken);
         }
 
         // specs/086: o CPF e gravado e comparado so pelos digitos.
@@ -168,7 +169,7 @@ namespace SPI.Application.Alunos.Services
 
             await _alunoRepository.SalvarAlteracoesAsync(cancellationToken);
 
-            return Mapear(aluno);
+            return await ResponderAsync(aluno, cancellationToken);
         }
 
         public async Task ExcluirAsync(int id, CancellationToken cancellationToken = default)
@@ -188,10 +189,17 @@ namespace SPI.Application.Alunos.Services
             aluno.Ativo = true;
             await _alunoRepository.SalvarAlteracoesAsync(cancellationToken);
 
-            return Mapear(aluno);
+            return await ResponderAsync(aluno, cancellationToken);
         }
 
-        private static AlunoResponse Mapear(Aluno aluno) => new()
+        // specs/096: a frequencia vem das aulas, nao do contador gravado em alunos.frequencia.
+        private async Task<AlunoResponse> ResponderAsync(Aluno aluno, CancellationToken cancellationToken)
+        {
+            var presencas = await _alunoRepository.ContarPresencasValidasAsync(new[] { aluno.Id }, cancellationToken);
+            return Mapear(aluno, presencas.GetValueOrDefault(aluno.Id));
+        }
+
+        private static AlunoResponse Mapear(Aluno aluno, int frequencia) => new()
         {
             Id = aluno.Id,
             Ra = aluno.Ra,
@@ -202,7 +210,7 @@ namespace SPI.Application.Alunos.Services
             Email = aluno.Email,
             EmailResponsavel = aluno.EmailResponsavel,
             ValorAula = aluno.ValorAula,
-            Frequencia = aluno.Frequencia,
+            Frequencia = frequencia,
             Ativo = aluno.Ativo,
             Turmas = aluno.AlunosTurma.Select(at => new TurmaResumoResponse
             {
