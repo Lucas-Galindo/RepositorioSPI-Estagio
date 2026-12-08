@@ -30,7 +30,7 @@ COMO professora, quero que o sistema decida e gere automaticamente a cobrança d
 
 **Lembrete de vencimento da mensalidade:**
 
-10. Quando uma mensalidade gerada pelo sistema está "Pendente" e o vencimento chega a 5 dias (configurável) ou já passou, o sistema envia um e-mail ao aluno e ao responsável, uma única vez por pagamento, mesmo que o envio falhe. <!-- código: MensalidadeLembreteDispatcherService; appsettings MensalidadeLembrete:AntecedenciaDias; database/19. [A CONFIRMAR: não há spec própria para este lembrete; a fonte é o código] -->
+10. Quando um pagamento gerado pelo sistema a partir de um vínculo (mensalidade ou parcela de semestralidade/anuidade) está "Pendente" e o vencimento chega a 5 dias (configurável) ou já passou, o sistema envia um e-mail ao aluno e ao responsável, uma única vez por pagamento, mesmo que o envio falhe. <!-- specs 060 (o lembrete de 5 dias "continua como está") e 062 FR-017 (vale também para as parcelas, com texto geral "pagamento"); código: MensalidadeLembreteDispatcherService; appsettings MensalidadeLembrete:AntecedenciaDias; database/19 -->
 
 ## Diagrama de Classe do Contexto
 

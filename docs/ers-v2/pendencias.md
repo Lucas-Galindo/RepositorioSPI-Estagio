@@ -1,7 +1,8 @@
 # Pendências da ERS v2.0 (geradas por build/gerar-docx.ps1)
 
-## A CONFIRMAR (31)
+## A CONFIRMAR (30)
 
+- 00-capa-e-introducao.md:173 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - 00-capa-e-introducao.md:174 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - 00-capa-e-introducao.md:175 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - 00-capa-e-introducao.md:176 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
@@ -13,18 +14,16 @@
 - 00-capa-e-introducao.md:182 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - 00-capa-e-introducao.md:183 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - 00-capa-e-introducao.md:184 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
-- 00-capa-e-introducao.md:185 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - 95-procedimentos-de-instalacao.md:10 — [A CONFIRMAR: versão mínima do Node.js; o projeto não declara "engines" e foi validado com a v24; a v1.4 dizia LTS 18 ou superior]
 - 95-procedimentos-de-instalacao.md:11 — [A CONFIRMAR: versão do MySQL usada nos testes; o script de backup usa mysqldump]
 - 95-procedimentos-de-instalacao.md:14 — [A CONFIRMAR: o .NET 10 exige versão mais recente do Visual Studio; manter a IDE conforme a equipe]
 - 95-procedimentos-de-instalacao.md:26 — [A CONFIRMAR: endereço do repositório; o original deixava "[URL do repositório]
 - 99-referencias.md:13 — [A CONFIRMAR: se a equipe quer listar esta e a do Next.js]
+- diagramas/diferencas.md:95 — [A CONFIRMAR: o banco local reflete o de produção? Os diagramas foram extraídos do banco local; as migrações 21 a 29 constam como "só local" nas anotações do projeto.]
 - estorias-novas/estoria-20-administrador-e-exclusao-da-professora.md:5 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - estorias-novas/estoria-21-recuperar-senha-e-sessao.md:5 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - estorias-novas/estoria-22-vinculo-de-cobranca.md:5 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
-- estorias-novas/estoria-22-vinculo-de-cobranca.md:18 — [A CONFIRMAR: limite de pacotes ativos por aluno após a spec 063; a spec 056 dizia no máximo um.]
 - estorias-novas/estoria-23-cobranca-automatica.md:5 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
-- estorias-novas/estoria-23-cobranca-automatica.md:33 — [A CONFIRMAR: não há spec própria para este lembrete; a fonte é o código]
 - estorias-novas/estoria-24-pacote-de-aulas.md:5 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - estorias-novas/estoria-25-contas-a-pagar.md:5 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]
 - estorias-novas/estoria-26-anexo-e-status-das-contas.md:5 — [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores]

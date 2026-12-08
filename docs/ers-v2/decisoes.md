@@ -14,7 +14,7 @@ Registro das decisões tomadas sobre o rastreio (`rastreio.md`, seção 6). A co
 | 8 | Expiração por inatividade (Estória 7, passo 6) | **Removida** na v2.0: a spec 087 decidiu não expirar a sessão por inatividade. | Sugestão adotada |
 | 9 | Títulos das estórias | Valem os títulos do corpo (seção 2.3); a lista 2.1 é corrigida para coincidir. | Sugestão adotada |
 | 10 | Situação e Parecer do Orientador (2.1) | "Situação" preenchida; "Parecer do Orientador" fica em branco. | Sugestão adotada |
-| 11 | Capa | Título "ESPECIFICAÇÃO DE REQUISITOS DE SOFTWARE (ERS)", versão 2.0, 12/2026. | Sugestão adotada |
+| 11 | Capa | Título **"MANUAL DO SISTEMA"**, como na v1.4, com a versão 2.0 e a natureza do documento (ERS) em linha discreta; 12/2026. (Revisto: a sugestão inicial era o título "ESPECIFICAÇÃO DE REQUISITOS DE SOFTWARE (ERS)".) | Usuário (padrão visual da v1.4) |
 | 12 | Assinaturas | A folha de assinaturas eletrônicas da v1.4 (página 54) não é copiada. | Sugestão adotada |
 | 13 | Estórias novas | Aceitas cerca de 12 estórias novas, numeradas a partir da 20, no agrupamento proposto no rastreio. | Usuário |
 

@@ -6,9 +6,9 @@
 
 FACULDADE DE INFORMÁTICA DE PRESIDENTE PRUDENTE (FIPP)
 
-ESPECIFICAÇÃO DE REQUISITOS DE SOFTWARE (ERS)
+MANUAL DO SISTEMA
 
-Versão 2.0 <!-- decisão 11 em decisoes.md; a v1.4 trazia "MANUAL DO SISTEMA" -->
+Versão 2.0 <!-- decisão 11 em decisoes.md: título como na v1.4; a linha discreta da capa diz que é a ERS v2.0 -->
 
 PROGRAMA DE ESTÁGIO SUPERVISIONADO
 
@@ -170,7 +170,6 @@ Além da classificação, é necessário indicar a complexidade envolvida na imp
 | 17 | **Título:** Relatório de Alunos<br>**Classificação:** Saída<br>**Complexidade de Implementação:** BAIXA | Parcial: dashboard implementado; lista de contato só na API; exportação não implementada | |
 | 18 | **Título:** Relatório de Matérias<br>**Classificação:** Saída<br>**Complexidade de Implementação:** BAIXA | API implementada, sem tela; exportação não implementada | |
 | 19 | **Título:** Gerar Lembrete aos Clientes<br>**Classificação:** Saída<br>**Complexidade de Implementação:** MÉDIA | Implementada (só canal E-mail) | |
-
 | 20 | **Título:** Administrar o Acesso da Professora<br>**Classificação:** Fundamental<br>**Complexidade de Implementação:** MÉDIA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] | Implementada | |
 | 21 | **Título:** Recuperar Senha e Manter a Sessão<br>**Classificação:** Fundamental<br>**Complexidade de Implementação:** MÉDIA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] | Implementada (a professora recupera a senha; o aluno não entra no sistema) | |
 | 22 | **Título:** Gerenciar Vínculo de Cobrança do Aluno<br>**Classificação:** Básica<br>**Complexidade de Implementação:** MÉDIA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] | Implementada | |
@@ -184,7 +183,7 @@ Além da classificação, é necessário indicar a complexidade envolvida na imp
 | 30 | **Título:** Registrar Endereço do Aluno e Reativar Registros Excluídos<br>**Classificação:** Básica<br>**Complexidade de Implementação:** BAIXA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] | Implementada | |
 | 31 | **Título:** Configurar a Aparência do Sistema<br>**Classificação:** Básica<br>**Complexidade de Implementação:** BAIXA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] | Implementada | |
 
-As estórias 20 a 31 foram acrescentadas na versão 2.0 (ver `decisoes.md`, decisão 13). A coluna "Parecer do Orientador" fica em branco, por ser do orientador. <!-- decisão 10 em decisoes.md; títulos do corpo da seção 2.3 (decisão 9): a v1.4 trazia na lista "Gerenciar Matérias", "Relatório de Pendências financeiras" e "Relatório Faturamento" -->
+As estórias 20 a 31 foram acrescentadas na versão 2.0. A coluna "Parecer do Orientador" fica em branco, por ser do orientador. <!-- decisão 10 em decisoes.md; títulos do corpo da seção 2.3 (decisão 9): a v1.4 trazia na lista "Gerenciar Matérias", "Relatório de Pendências financeiras" e "Relatório Faturamento" -->
 
 ## 2.2 Modelo Conceitual de Classes
 
