@@ -255,18 +255,11 @@ def par(doc_body_first, texto, tam, align, cor=CINZA_CAPA, negrito=False, antes=
 
 def faz_capa(doc, md, logo, fundo_png):
     ls = linhas_capa(md)
-    # ls: [FACULDADE (está no logo), título, versão..., PROGRAMA, nomes..., data]
+    # ls: [FACULDADE (está no logo), título, PROGRAMA, nomes..., data]
     titulo = "MANUAL DO SISTEMA"
     programa = next(l for l in ls if l.upper().startswith("PROGRAMA"))
     iprog = ls.index(programa)
     nomes = ls[iprog + 1:]
-    versao = "Especificação de Requisitos de Software (ERS) · versão 2.0"
-    for l in ls:
-        if "ERS" in l and "Versão" not in l and "ESPECIFICA" in l.upper():
-            pass
-    for l in ls:
-        if l.lower().startswith("versão"):
-            versao = "Especificação de Requisitos de Software (ERS) · " + l.lower().replace("versão", "versão")
     primeiro = doc.element.body[0]
     from docx.text.paragraph import Paragraph
     ref = Paragraph(primeiro, doc._body) if primeiro.tag == qn("w:p") else None
@@ -296,8 +289,6 @@ def faz_capa(doc, md, logo, fundo_png):
     R = WD_ALIGN_PARAGRAPH.RIGHT
     par(ref, titulo, 26, R, antes=170, rec_dir=-1.1)
     par(ref, programa.upper(), 18, R, antes=0, rec_dir=-1.1)
-    par(ref, versao, 9, RGBColor(0x80, 0x80, 0x80), antes=0) if False else None
-    pv = par(ref, versao, 9, R, cor=RGBColor(0x80, 0x80, 0x80), antes=8, rec_dir=-1.1)
     # nomes (canto inferior direito)
     tams = [12.5, 9, 8.5]
     for i, n in enumerate(nomes):

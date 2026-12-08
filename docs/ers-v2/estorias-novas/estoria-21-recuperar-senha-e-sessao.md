@@ -1,6 +1,5 @@
 # Estória 21: Recuperar Senha e Manter a Sessão
 
-<!-- Estória nova (não existia na ERS v1.4). Fase 3: escrita com base nas specs e no código. Fonte principal: specs 002 (US4), 043, 084, 087; RecuperacaoSenhaService.cs; AuthController.cs -->
 
 **Classificação:** Fundamental · **Complexidade de Implementação:** MÉDIA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] · **Situação:** implementada (a professora recupera a senha; o aluno não entra no sistema)
 
@@ -27,85 +26,15 @@ O limite de tentativas de login está na Estória 7.
 
 ## Diagrama de Classe do Contexto
 
-<!-- Fase 4: diagrama extraído das entidades do código (src/SPI.Domain/Entities). O diagrama completo está em diagramas/classes.md. O diagrama do PDF v1.4 foi substituído; as diferenças estão em diagramas/diferencas.md. -->
+[INSERIR DIAGRAMA DE CLASSE DO CONTEXTO]
 
-```mermaid
-classDiagram
-    class SenhaResetToken {
-        +long Id
-        +int ProfessorId
-        +string TokenHash
-        +DateTime CriadoEm
-        +DateTime ExpiraEm
-        +bool Usado
-    }
-    class RefreshToken {
-        +long Id
-        +int UsuarioId
-        +PerfilUsuario Perfil
-        +string TokenHash
-        +DateTime CriadoEm
-        +DateTime ExpiraEm
-        +DateTime? RevogadoEm
-        +string? SubstituidoPorTokenHash
-        +string? IpCriacao
-        +string? UserAgent
-    }
-    class Professor {
-        +int Id
-        +string Nome
-        +string Cpf
-        +string Email
-        +string Senha
-        +string? Telefone
-        +bool Ativo
-    }
-    class PerfilUsuario {
-        <<enumeration>>
-        Professor
-        Aluno
-        Admin
-    }
-    Professor "1" --> "0..*" SenhaResetToken
-```
+Classes: SenhaResetToken, RefreshToken, Professor, PerfilUsuario.
 
 ## Diagrama de ER do Contexto
 
-<!-- Fase 4: diagrama extraído do banco MySQL (information_schema). O ER completo está em diagramas/er.md. -->
+[INSERIR DIAGRAMA ER DO CONTEXTO]
 
-```mermaid
-erDiagram
-    SENHA_RESET_TOKEN {
-        bigint id PK
-        int professor_id FK
-        varchar(255) token_hash UK
-        datetime criado_em
-        datetime expira_em
-        tinyint(1) usado
-    }
-    REFRESH_TOKEN {
-        bigint id PK
-        int usuario_id
-        varchar(20) perfil
-        varchar(255) token_hash UK
-        datetime criado_em
-        datetime expira_em
-        datetime revogado_em "opcional"
-        varchar(255) substituido_por_token_hash "opcional"
-        varchar(45) ip_criacao "opcional"
-        varchar(255) user_agent "opcional"
-    }
-    PROFESSOR {
-        int id PK
-        varchar(150) nome
-        varchar(14) cpf UK
-        varchar(150) email UK
-        varchar(255) senha
-        varchar(20) telefone "opcional"
-        tinyint(1) ativo
-    }
-    PROFESSOR ||..o{ SENHA_RESET_TOKEN : "professor_id"
-```
+Tabelas: senha_reset_token, refresh_token, professor.
 
 ## Detalhamento com protótipo (se Interface de Usuário)
 

@@ -1,6 +1,5 @@
 # Estória 25: Gerenciar Contas a Pagar
 
-<!-- Estória nova (não existia na ERS v1.4). Fase 3: escrita com base nas specs e no código. Fonte principal: specs 043, 082, 089; ContasPagarController.cs; contas-a-pagar/ -->
 
 **Classificação:** Básica · **Complexidade de Implementação:** BAIXA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] · **Situação:** implementada
 
@@ -26,81 +25,15 @@ COMO professora, quero registrar e acompanhar as minhas despesas (contas a pagar
 
 ## Diagrama de Classe do Contexto
 
-<!-- Fase 4: diagrama extraído das entidades do código (src/SPI.Domain/Entities). O diagrama completo está em diagramas/classes.md. O diagrama do PDF v1.4 foi substituído; as diferenças estão em diagramas/diferencas.md. -->
+[INSERIR DIAGRAMA DE CLASSE DO CONTEXTO]
 
-```mermaid
-classDiagram
-    class ContaPagar {
-        +int Id
-        +string Descricao
-        +int CategoriaDespesaId
-        +string? Favorecido
-        +decimal Valor
-        +DateOnly? Competencia
-        +DateOnly DataVencimento
-        +DateOnly? DataPagamento
-        +int? FormaPagamentoId
-        +string Status
-        +string? Observacoes
-        +byte[]? ArquivoConteudo
-        +string? ArquivoNomeOriginal
-        +string? ArquivoTipoMime
-        +int? ArquivoTamanhoBytes
-        +DateTime? ArquivoDataUpload
-    }
-    class CategoriaDespesa {
-        +int Id
-        +string Nome
-        +bool Ativo
-    }
-    class FormaPagamento {
-        +int Id
-        +string Forma
-        +string? Descricao
-        +bool Ativo
-    }
-    CategoriaDespesa "1" --> "0..*" ContaPagar
-    FormaPagamento "0..1" --> "0..*" ContaPagar
-```
+Classes: ContaPagar, CategoriaDespesa, FormaPagamento.
 
 ## Diagrama de ER do Contexto
 
-<!-- Fase 4: diagrama extraído do banco MySQL (information_schema). O ER completo está em diagramas/er.md. -->
+[INSERIR DIAGRAMA ER DO CONTEXTO]
 
-```mermaid
-erDiagram
-    CONTA_PAGAR {
-        int id PK
-        varchar(255) descricao
-        int categoria_despesa_id FK
-        varchar(150) favorecido "opcional"
-        decimal(10_2) valor
-        date competencia "opcional"
-        date data_vencimento
-        date data_pagamento "opcional"
-        int forma_pagamento_id FK "opcional"
-        varchar(20) status
-        text observacoes "opcional"
-        mediumblob arquivo_conteudo "opcional"
-        varchar(255) arquivo_nome_original "opcional"
-        varchar(100) arquivo_tipo_mime "opcional"
-        int_unsigned arquivo_tamanho_bytes "opcional"
-        datetime arquivo_data_upload "opcional"
-    }
-    CATEGORIA_DESPESA {
-        int id PK
-        varchar(80) nome UK
-        tinyint(1) ativo
-    }
-    FORMA_PAGAMENTO {
-        int id PK
-        varchar(50) forma UK
-        varchar(255) descricao "opcional"
-        tinyint(1) ativo
-    }
-    CATEGORIA_DESPESA ||..o{ CONTA_PAGAR : "categoria_despesa_id"
-    FORMA_PAGAMENTO |o..o{ CONTA_PAGAR : "forma_pagamento_id"
-```
+Tabelas: conta_pagar, categoria_despesa, forma_pagamento.
 
 ## Detalhamento com protótipo (se Interface de Usuário)
 

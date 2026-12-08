@@ -8,8 +8,6 @@ FACULDADE DE INFORMÁTICA DE PRESIDENTE PRUDENTE (FIPP)
 
 MANUAL DO SISTEMA
 
-Versão 2.0 <!-- decisão 11 em decisoes.md: título como na v1.4; a linha discreta da capa diz que é a ERS v2.0 -->
-
 PROGRAMA DE ESTÁGIO SUPERVISIONADO
 
 LUCAS MARÇON TEIXEIRA GALINDO
@@ -22,13 +20,12 @@ João Antonio Tafarello Guelfi
 
 ## Sumário
 
-[Índice da ERS v1.4: 1. INTRODUÇÃO (1.1 Objetivo, 1.2 Escopo, 1.3 Definições, Siglas e Abreviações, 1.4 Referências, 1.5 Informações Adicionais [1.5.1 Dados da Instituição, 1.5.2 Dados da Empresa], 1.6 Visão Geral); 2. REQUISITOS DE SOFTWARE (2.1 Lista de Funções/Estórias de Usuários, 2.2 Modelo Conceitual de Classes, 2.3 Especificação das Estórias de Usuário); 3. PROJETO DE SOFTWARE (3.1 Diagrama de Classes Final, 3.2 Diagrama Entidade-Relacionamento Final); 4. PROCEDIMENTOS DE INSTALAÇÃO; 5. REFERÊNCIAS. O sumário da v2.0 será gerado no .docx e deve incluir o capítulo 2.3 com as estórias novas.]
 
 # 1. INTRODUÇÃO
 
 ## 1.1 Objetivo
 
-Este documento visa definir de maneira clara os requisitos funcionais e não funcionais que o SPI – Sistema para Professoras Independentes deverá atender, servindo como um acordo entre cliente e desenvolvedores. O público-alvo deste documento são os autores do projeto, a professora responsável pelo negócio e o orientador do trabalho. Este documento visa especificar e compartilhar o funcionamento do sistema, propondo transparência e confiabilidade quanto às funcionalidades a serem desenvolvidas. Ele será continuamente revisado ao longo do desenvolvimento, permitindo a adaptação às necessidades emergentes conforme o projeto avança. Esta é a versão 2.0, que revisa a versão 1.4 com base nas especificações e no código do sistema; a tabela de revisões está no início do documento. <!-- decisoes.md -->
+Este documento visa definir de maneira clara os requisitos funcionais e não funcionais que o SPI – Sistema para Professoras Independentes deverá atender, servindo como um acordo entre cliente e desenvolvedores. O público-alvo deste documento são os autores do projeto, a professora responsável pelo negócio e o orientador do trabalho. Este documento visa especificar e compartilhar o funcionamento do sistema, propondo transparência e confiabilidade quanto às funcionalidades a serem desenvolvidas. Ele será continuamente revisado ao longo do desenvolvimento, permitindo a adaptação às necessidades emergentes conforme o projeto avança. <!-- decisoes.md -->
 
 ## 1.2 Escopo
 
@@ -38,7 +35,7 @@ O sistema tem cadastro próprio de acesso, autenticado por login e senha, para a
 
 O SPI conta com o módulo de gerenciamento de turmas e aulas, possibilitando organizar os alunos em grupos ou atendimentos individuais, a repetição semanal de aulas, a reposição de aula e o registro de cada sessão de aula ministrada (chamada feita nos detalhes da aula, depois do início), criando assim um histórico contínuo do progresso e da frequência de cada aluno. <!-- specs 056, 064, 077 -->
 
-Há também o módulo de agendamento, responsável por organizar a agenda mensal de compromissos da professora, evitando conflitos de horário e facilitando o planejamento da rotina. Junto a ele, o sistema conta com o gerenciamento de lembretes, que enviam **e-mails** automáticos aos alunos e responsáveis, reduzindo faltas e esquecimentos; o envio por WhatsApp e SMS foi descontinuado. <!-- spec 001 -->
+Há também o módulo de agendamento, responsável por organizar a agenda mensal de compromissos da professora, evitando conflitos de horário e facilitando o planejamento da rotina. Junto a ele, o sistema conta com o gerenciamento de lembretes, que enviam **e-mails** automáticos aos alunos e responsáveis, reduzindo faltas e esquecimentos; o único canal de envio é o e-mail. <!-- spec 001 -->
 
 Para o controle financeiro, o sistema disponibiliza os módulos de contas a receber (registro de pagamentos, com anexo de comprovante), contas a pagar (despesas) e a visão geral financeira, além do vínculo de cobrança de cada aluno (por aula, mensalidade, pacote, semestralidade ou anuidade) com geração automática de cobranças, permitindo à professora manter o controle de valores recebidos e pendências sem depender de anotações manuais ou planilhas separadas. Um centro de notificações avisa sobre pendências, como aula sem frequência registrada. <!-- specs 023, 037, 038, 039, 062, 060, 064, 089 -->
 
@@ -129,7 +126,7 @@ A titular busca, com o desenvolvimento do sistema, modernizar sua forma de traba
 
 Este documento está organizado de forma clara e objetiva, dividido em capítulos, tópicos e subtópicos. O Capítulo 1 apresenta uma visão geral sobre o sistema, contendo o objetivo, o escopo, as definições, siglas e abreviações, as referências coletadas e as informações adicionais sobre a instituição e a empresa envolvidas no projeto.
 
-O Capítulo 2 apresenta os requisitos do sistema na forma de Estórias de Usuários, classificadas em Funções Básicas, Fundamentais e de Saída, com a situação de cada uma, incluindo o modelo conceitual de classes e a especificação detalhada de cada estória. As Estórias 1 a 19 são as da versão 1.4, revisadas; a partir da Estória 20 estão as estórias novas, que descrevem funcionalidades implementadas depois da versão 1.4.
+O Capítulo 2 apresenta os requisitos do sistema na forma de Estórias de Usuários, classificadas em Funções Básicas, Fundamentais e de Saída, com a situação de cada uma, incluindo o modelo conceitual de classes e a especificação detalhada de cada estória.
 
 O Capítulo 3 contém os artefatos de software produzidos ao longo das diversas etapas do desenvolvimento, apresentando o Diagrama de Classes Final e o Diagrama Entidade-Relacionamento Final do sistema, extraídos do sistema implementado.
 
@@ -183,42 +180,16 @@ Além da classificação, é necessário indicar a complexidade envolvida na imp
 | 30 | **Título:** Registrar Endereço do Aluno e Reativar Registros Excluídos<br>**Classificação:** Básica<br>**Complexidade de Implementação:** BAIXA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] | Implementada | |
 | 31 | **Título:** Configurar a Aparência do Sistema<br>**Classificação:** Básica<br>**Complexidade de Implementação:** BAIXA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] | Implementada | |
 
-As estórias 20 a 31 foram acrescentadas na versão 2.0. A coluna "Parecer do Orientador" fica em branco, por ser do orientador. <!-- decisão 10 em decisoes.md; títulos do corpo da seção 2.3 (decisão 9): a v1.4 trazia na lista "Gerenciar Matérias", "Relatório de Pendências financeiras" e "Relatório Faturamento" -->
+A coluna "Parecer do Orientador" fica em branco, por ser do orientador.
 
 ## 2.2 Modelo Conceitual de Classes
 
 A seguir é apresentado o modelo conceitual que fornece uma visão clara e compreensível do domínio do sistema, ajudando a entender o que precisa ser implementado.
 
-<!-- ERS v1.4, p. 8: o original é uma imagem (diagrama UML, só com os nomes das classes). Revisado com base no código (src/SPI.Domain/Entities). O diagrama completo será gerado na Fase 4 (diagramas/classes.md). -->
+[INSERIR MODELO CONCEITUAL]
 
-```text
-Classes (entidades do sistema):
-  Professor, Admin, Alunos, Materia, Turma, Aula, Lembrete, FormaPagamento, Pagamento,
-  AlunoTurma (associação Alunos–Turma), AulaAluno (associação Aula–Alunos), PagamentoAula (associação Pagamento–Aula),
-  VinculoCobranca, ContaPagar, CategoriaReceita, CategoriaDespesa, Notificacao,
-  RegraLembretePagamento, EnvioLembretePagamento
-  Apoio à autenticação: RefreshToken, SenhaResetToken, ExclusaoProfessorToken; controle do RA: RaControle
-Relações verificadas nas chaves das entidades:
-  Materia 1 → 0..* Aula
-  Professor 1 → 0..* Aula
-  Professor 1 → 0..* Turma
-  Turma 0..* → 0..1 Materia                       (spec 075)
-  Aula 0..* → 0..1 Turma
-  Turma 1 → 0..* Lembrete
-  Alunos 0..* — 0..* Turma    (AlunoTurma)
-  Aula 0..* — 0..* Alunos     (AulaAluno, com o vínculo de cobrança aplicado e a marca de reposição)
-  Pagamento 0..* — 0..* Aula  (PagamentoAula)
-  Alunos 1 → 0..* Pagamento
-  FormaPagamento 0..1 → 0..* Pagamento
-  FormaPagamento 0..1 → 0..* ContaPagar
-  CategoriaReceita 0..1 → 0..* Pagamento
-  CategoriaDespesa 1 → 0..* ContaPagar
-  Alunos 1 → 0..* VinculoCobranca (cada vínculo pode ter uma Turma, no caso do pacote)
-  VinculoCobranca 0..1 → 0..* Pagamento
-  Notificacao → Professor, Aula e Alunos
-Removido em relação à v1.4: PessoaInfo (nunca existiu no código; spec 019) e as generalizações Professor → PessoaInfo e Alunos → PessoaInfo.
-```
+Classes que entram no modelo: Professor, Admin, Aluno, Materia, Turma, Aula, Lembrete, FormaPagamento, Pagamento, AlunoTurma, AulaAluno, PagamentoAula, VinculoCobranca, ContaPagar, CategoriaReceita, CategoriaDespesa, Notificacao, RegraLembretePagamento, EnvioLembretePagamento, RefreshToken, SenhaResetToken, ExclusaoProfessorToken, RaControle.
 
 ## 2.3 Especificação das Estórias de Usuário
 
-As estórias 1 a 19 estão nos arquivos `estoria-01-...md` a `estoria-19-...md`; as estórias novas, na pasta `estorias-novas/` (Fase 3).
+As Estórias 1 a 31 são apresentadas a seguir.

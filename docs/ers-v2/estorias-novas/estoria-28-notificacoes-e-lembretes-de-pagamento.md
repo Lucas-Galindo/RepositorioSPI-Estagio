@@ -1,6 +1,5 @@
 # Estória 28: Receber Notificações e Enviar Lembretes de Pagamento
 
-<!-- Estória nova (não existia na ERS v1.4). Fase 3: escrita com base nas specs e no código. Fonte principal: specs 059, 060, 062, 064, 066; NotificacoesController.cs; RegraLembretePagamento.cs; NotificacoesSino.tsx -->
 
 **Classificação:** Saída · **Complexidade de Implementação:** MÉDIA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] · **Situação:** implementada
 
@@ -26,189 +25,15 @@ COMO professora, quero ser avisada no sistema sobre pendências (aula sem frequ�
 
 ## Diagrama de Classe do Contexto
 
-<!-- Fase 4: diagrama extraído das entidades do código (src/SPI.Domain/Entities). O diagrama completo está em diagramas/classes.md. O diagrama do PDF v1.4 foi substituído; as diferenças estão em diagramas/diferencas.md. -->
+[INSERIR DIAGRAMA DE CLASSE DO CONTEXTO]
 
-```mermaid
-classDiagram
-    class Notificacao {
-        +int Id
-        +int ProfessorId
-        +TipoNotificacao Tipo
-        +int? AulaId
-        +int? AlunoId
-        +DateTime CriadaEm
-        +DateTime? LidaEm
-        +DateTime? ResolvidaEm
-    }
-    class RegraLembretePagamento {
-        +int Id
-        +bool Ativo
-        +int DiaSemana
-        +TimeOnly Hora
-    }
-    class EnvioLembretePagamento {
-        +int Id
-        +int AlunoId
-        +DateOnly DataEnvio
-        +DateTime TentadoEm
-        +string Destinatarios
-        +string Resultado
-        +int Tentativas
-        +string? Detalhe
-    }
-    class Aula {
-        +int Id
-        +string? Descricao
-        +int MateriaId
-        +int ProfessorId
-        +int? TurmaId
-        +DateOnly DataInicio
-        +TimeOnly HoraInicio
-        +TimeOnly HoraFim
-        +string Status
-        +bool Ativo
-        +DateTime? FrequenciaRegistradaEm
-    }
-    class Aluno {
-        +int Id
-        +string Ra
-        +string Nome
-        +string? Cpf
-        +string? TelefoneAluno
-        +string? TelefoneResponsavel
-        +string? Email
-        +string? Senha
-        +string? EmailResponsavel
-        +decimal ValorAula
-        +int Frequencia
-        +bool Ativo
-        +string? Cep
-        +string? Rua
-        +string? Numero
-        +string? Complemento
-        +string? Bairro
-        +string? Cidade
-        +string? Estado
-        +bool ResponsavelMesmoEndereco
-        +string? ResponsavelCep
-        +string? ResponsavelRua
-        +string? ResponsavelNumero
-        +string? ResponsavelComplemento
-        +string? ResponsavelBairro
-        +string? ResponsavelCidade
-        +string? ResponsavelEstado
-    }
-    class Professor {
-        +int Id
-        +string Nome
-        +string Cpf
-        +string Email
-        +string Senha
-        +string? Telefone
-        +bool Ativo
-    }
-    class TipoNotificacao {
-        <<enumeration>>
-        AulaPendente
-        AulaFutura
-        PagamentoPendente
-        RenovacaoPlano
-    }
-    Professor "1" --> "0..*" Aula
-    Aluno "1" --> "0..*" EnvioLembretePagamento
-    Aula "0..1" --> "0..*" Notificacao
-    Aluno "0..1" --> "0..*" Notificacao
-```
+Classes: Notificacao, RegraLembretePagamento, EnvioLembretePagamento, Aula, Aluno, Professor, TipoNotificacao.
 
 ## Diagrama de ER do Contexto
 
-<!-- Fase 4: diagrama extraído do banco MySQL (information_schema). O ER completo está em diagramas/er.md. -->
+[INSERIR DIAGRAMA ER DO CONTEXTO]
 
-```mermaid
-erDiagram
-    NOTIFICACAO {
-        int id PK
-        int professor_id FK
-        varchar(40) tipo
-        int aula_id FK "opcional"
-        int aluno_id FK "opcional"
-        datetime criada_em
-        datetime lida_em "opcional"
-        datetime resolvida_em "opcional"
-    }
-    REGRA_LEMBRETE_PAGAMENTO {
-        int id PK
-        tinyint(1) ativo
-        tinyint dia_semana
-        time hora
-    }
-    ENVIO_LEMBRETE_PAGAMENTO {
-        int id PK
-        int aluno_id FK
-        date data_envio
-        datetime tentado_em
-        varchar(500) destinatarios
-        varchar(20) resultado
-        int tentativas
-        varchar(500) detalhe "opcional"
-    }
-    AULA {
-        int id PK
-        varchar(255) descricao "opcional"
-        int materia_id FK
-        int professor_id FK
-        int turma_id FK "opcional"
-        date data_inicio
-        time hora_inicio
-        time hora_fim
-        varchar(20) status
-        tinyint(1) ativo
-        datetime frequencia_registrada_em "opcional"
-    }
-    ALUNOS {
-        int id PK
-        varchar(20) ra UK
-        varchar(150) nome
-        varchar(14) cpf UK "opcional"
-        varchar(20) telefone_aluno "opcional"
-        varchar(20) telefone_responsavel "opcional"
-        varchar(150) email UK "opcional"
-        varchar(255) senha "opcional"
-        varchar(150) email_responsavel "opcional"
-        decimal(10_2) valor_aula
-        int frequencia
-        tinyint(1) ativo
-        varchar(8) cep "opcional"
-        varchar(150) rua "opcional"
-        varchar(10) numero "opcional"
-        varchar(100) complemento "opcional"
-        varchar(100) bairro "opcional"
-        varchar(100) cidade "opcional"
-        varchar(2) estado "opcional"
-        tinyint(1) responsavel_mesmo_endereco
-        varchar(8) responsavel_cep "opcional"
-        varchar(150) responsavel_rua "opcional"
-        varchar(10) responsavel_numero "opcional"
-        varchar(100) responsavel_complemento "opcional"
-        varchar(100) responsavel_bairro "opcional"
-        varchar(100) responsavel_cidade "opcional"
-        varchar(2) responsavel_estado "opcional"
-    }
-    PROFESSOR {
-        int id PK
-        varchar(150) nome
-        varchar(14) cpf UK
-        varchar(150) email UK
-        varchar(255) senha
-        varchar(20) telefone "opcional"
-        tinyint(1) ativo
-    }
-    PROFESSOR ||..o{ AULA : "professor_id"
-    ALUNOS ||..o{ ENVIO_LEMBRETE_PAGAMENTO : "aluno_id"
-    ALUNOS |o..o{ NOTIFICACAO : "aluno_id"
-    AULA |o..o{ NOTIFICACAO : "aula_id"
-    PROFESSOR ||..o{ NOTIFICACAO : "professor_id"
-```
+Tabelas: notificacao, regra_lembrete_pagamento, envio_lembrete_pagamento, aula, alunos, professor.
 
 ## Detalhamento com protótipo (se Interface de Usuário)
 

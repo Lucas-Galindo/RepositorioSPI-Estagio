@@ -23,7 +23,7 @@ Esta seção descreve o passo a passo para instalar e executar o SPI – Sistema
 
 ## 4.3 Configuração e execução do Backend (API)
 
-- Clonar o repositório do projeto: git clone [A CONFIRMAR: endereço do repositório; o original deixava "[URL do repositório]" em branco].
+- Clonar o repositório do projeto: git clone [A CONFIRMAR: endereço do repositório].
 - Abrir a pasta do backend na IDE (projeto `src/SPI.Api`).
 - Configurar a string de conexão com o banco de dados (`ConnectionStrings:SpiDb`) fora do código: pelo .NET User Secrets ou por variável de ambiente (`ConnectionStrings__SpiDb`). A senha não deve ser gravada no `appsettings.json`. <!-- código; segredos em User Secrets / variáveis de ambiente -->
 - Configurar também, da mesma forma, a chave de assinatura do token (`Jwt:Key`), a conta de e-mail de envio (`Smtp:Email` e `Smtp:Senha`, para o Gmail SMTP) e as credenciais do Administrador inicial (`AdminSeed:Email` e `AdminSeed:Senha`). <!-- spec 049, 087; AdminSeeder.cs -->

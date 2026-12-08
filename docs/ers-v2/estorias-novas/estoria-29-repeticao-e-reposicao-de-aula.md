@@ -1,6 +1,5 @@
 # Estória 29: Repetir Aulas e Repor Aula de Aluno
 
-<!-- Estória nova (não existia na ERS v1.4). Fase 3: escrita com base nas specs e no código. Fonte principal: specs 056, 063, 077, 093; AulasController.cs (serie, participantes); RecorrenciaAulas.tsx -->
 
 **Classificação:** Fundamental · **Complexidade de Implementação:** MÉDIA [A CONFIRMAR: complexidade proposta pelo redator; a definir pelos autores] · **Situação:** implementada
 
@@ -24,150 +23,15 @@ COMO professora, quero criar de uma vez uma série semanal de aulas e acrescenta
 
 ## Diagrama de Classe do Contexto
 
-<!-- Fase 4: diagrama extraído das entidades do código (src/SPI.Domain/Entities). O diagrama completo está em diagramas/classes.md. O diagrama do PDF v1.4 foi substituído; as diferenças estão em diagramas/diferencas.md. -->
+[INSERIR DIAGRAMA DE CLASSE DO CONTEXTO]
 
-```mermaid
-classDiagram
-    class Aula {
-        +int Id
-        +string? Descricao
-        +int MateriaId
-        +int ProfessorId
-        +int? TurmaId
-        +DateOnly DataInicio
-        +TimeOnly HoraInicio
-        +TimeOnly HoraFim
-        +string Status
-        +bool Ativo
-        +DateTime? FrequenciaRegistradaEm
-    }
-    class AulaAluno {
-        +int AulaId
-        +int AlunoId
-        +bool? Presente
-        +string? MotivoNaoRegistro
-        +int? VinculoCobrancaId
-        +bool Reposicao
-    }
-    class Aluno {
-        +int Id
-        +string Ra
-        +string Nome
-        +string? Cpf
-        +string? TelefoneAluno
-        +string? TelefoneResponsavel
-        +string? Email
-        +string? Senha
-        +string? EmailResponsavel
-        +decimal ValorAula
-        +int Frequencia
-        +bool Ativo
-        +string? Cep
-        +string? Rua
-        +string? Numero
-        +string? Complemento
-        +string? Bairro
-        +string? Cidade
-        +string? Estado
-        +bool ResponsavelMesmoEndereco
-        +string? ResponsavelCep
-        +string? ResponsavelRua
-        +string? ResponsavelNumero
-        +string? ResponsavelComplemento
-        +string? ResponsavelBairro
-        +string? ResponsavelCidade
-        +string? ResponsavelEstado
-    }
-    class Turma {
-        +int Id
-        +int ProfessorId
-        +string Nome
-        +bool Ativo
-        +TipoTurma Tipo
-        +DateOnly? DataInicio
-        +DateOnly? DataFim
-        +int? MateriaId
-    }
-    class TipoTurma {
-        <<enumeration>>
-        Mensalidade
-        Pacote
-    }
-    Aluno "1" --> "0..*" AulaAluno
-    Turma "0..1" --> "0..*" Aula
-    Aula "1" --> "0..*" AulaAluno
-```
+Classes: Aula, AulaAluno, Aluno, Turma, TipoTurma.
 
 ## Diagrama de ER do Contexto
 
-<!-- Fase 4: diagrama extraído do banco MySQL (information_schema). O ER completo está em diagramas/er.md. -->
+[INSERIR DIAGRAMA ER DO CONTEXTO]
 
-```mermaid
-erDiagram
-    AULA {
-        int id PK
-        varchar(255) descricao "opcional"
-        int materia_id FK
-        int professor_id FK
-        int turma_id FK "opcional"
-        date data_inicio
-        time hora_inicio
-        time hora_fim
-        varchar(20) status
-        tinyint(1) ativo
-        datetime frequencia_registrada_em "opcional"
-    }
-    AULA_ALUNO {
-        int aula_id PK, FK
-        int aluno_id PK, FK
-        tinyint(1) presente "opcional"
-        varchar(30) motivo_nao_registro "opcional"
-        int vinculo_cobranca_id FK "opcional"
-        tinyint(1) reposicao
-    }
-    ALUNOS {
-        int id PK
-        varchar(20) ra UK
-        varchar(150) nome
-        varchar(14) cpf UK "opcional"
-        varchar(20) telefone_aluno "opcional"
-        varchar(20) telefone_responsavel "opcional"
-        varchar(150) email UK "opcional"
-        varchar(255) senha "opcional"
-        varchar(150) email_responsavel "opcional"
-        decimal(10_2) valor_aula
-        int frequencia
-        tinyint(1) ativo
-        varchar(8) cep "opcional"
-        varchar(150) rua "opcional"
-        varchar(10) numero "opcional"
-        varchar(100) complemento "opcional"
-        varchar(100) bairro "opcional"
-        varchar(100) cidade "opcional"
-        varchar(2) estado "opcional"
-        tinyint(1) responsavel_mesmo_endereco
-        varchar(8) responsavel_cep "opcional"
-        varchar(150) responsavel_rua "opcional"
-        varchar(10) responsavel_numero "opcional"
-        varchar(100) responsavel_complemento "opcional"
-        varchar(100) responsavel_bairro "opcional"
-        varchar(100) responsavel_cidade "opcional"
-        varchar(2) responsavel_estado "opcional"
-    }
-    TURMA {
-        int id PK
-        int professor_id FK
-        varchar(100) nome
-        int materia_id FK "opcional"
-        varchar(20) tipo
-        date data_inicio "opcional"
-        date data_fim "opcional"
-        tinyint(1) ativo
-    }
-    TURMA |o..o{ AULA : "turma_id"
-    ALUNOS ||--o{ AULA_ALUNO : "aluno_id"
-    AULA ||--o{ AULA_ALUNO : "aula_id"
-```
+Tabelas: aula, aula_aluno, alunos, turma.
 
 ## Detalhamento com protótipo (se Interface de Usuário)
 
