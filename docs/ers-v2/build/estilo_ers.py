@@ -320,6 +320,11 @@ def pos(entrada, saida, capa_md, logo, fundo_png):
                 e.set("cx", str(nw)); e.set("cy", str(nh))
         if el.tag == qn("w:p") and el.find(qn("w:pPr")) is not None and el.find(qn("w:pPr")).find(qn("w:sectPr")) is not None:
             idx += 1
+    # subtítulos em negrito do capítulo 4 (sem numeração de título): respiro antes e mantidos com o texto seguinte
+    for par_ in d.paragraphs:
+        if re.match(r"^4\.\d ", par_.text) and par_.runs and all(r.bold for r in par_.runs if r.text.strip()):
+            par_.paragraph_format.space_before = Pt(12)
+            par_.paragraph_format.keep_with_next = True
     # tabelas
     for t in d.tables:
         cab = [c.text.strip() for c in t.rows[0].cells]
